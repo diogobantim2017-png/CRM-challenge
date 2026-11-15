@@ -1,0 +1,106 @@
+{
+  "titulo": "Salesforce Challenge 2026",
+  "subtitulo": "Data, AI & Agents: quanto você sabe sobre o futuro da prática?",
+  "perguntas": [
+    {
+      "nivel": "Fácil", "tempo": 15,
+      "texto": "O que significa a sigla CRM?",
+      "opcoes": ["Customer Relationship Management", "Customer Revenue Marketing", "Corporate Relationship Model", "Customer Retention Management"],
+      "correta": "A",
+      "explicacao": "CRM é a gestão do relacionamento com o cliente."
+    },
+    {
+      "nivel": "Fácil", "tempo": 15,
+      "texto": "Qual solução Salesforce está mais diretamente ligada à automação de jornadas e comunicações de marketing?",
+      "opcoes": ["Marketing Cloud", "Service Cloud", "Sales Cloud", "Commerce Cloud"],
+      "correta": "A",
+      "explicacao": "Marketing Cloud cuida das jornadas e das comunicações de marketing."
+    },
+    {
+      "nivel": "Média", "tempo": 20,
+      "texto": "Qual solução Salesforce tem como foco unificar e ativar dados de clientes vindos de diferentes fontes?",
+      "opcoes": ["Sales Cloud", "Service Cloud", "Data Cloud", "Experience Cloud"],
+      "correta": "C",
+      "explicacao": "Data Cloud unifica os dados de clientes e deixa esses dados prontos para uso."
+    },
+    {
+      "nivel": "Média", "tempo": 20,
+      "texto": "Um cliente quer conectar Marketing, Vendas e Atendimento e ter uma visão unificada do consumidor. Qual conceito representa melhor essa ideia?",
+      "opcoes": ["Customer 360", "Lead Scoring", "Cloud Computing", "Marketing Automation"],
+      "correta": "A",
+      "explicacao": "Customer 360 é a visão única do cliente entre Marketing, Vendas e Atendimento."
+    },
+    {
+      "nivel": "Difícil", "tempo": 25,
+      "texto": "Qual é a principal diferença entre um chatbot tradicional e um agente no Agentforce?",
+      "opcoes": ["O agente apenas responde mais rápido", "O agente pode usar contexto, raciocinar e executar ações autorizadas", "O chatbot utiliza dados e o agente não", "Não existe diferença prática"],
+      "correta": "B",
+      "explicacao": "O agente usa contexto, raciocina e executa ações autorizadas. O chatbot tradicional segue respostas prontas."
+    },
+    {
+      "nivel": "Difícil", "tempo": 25,
+      "texto": "Por que governança de dados é crítica para o uso de IA e agentes?",
+      "opcoes": ["Porque aumenta automaticamente o volume de dados", "Porque agentes precisam de dados confiáveis, permissões e regras para agir com segurança", "Porque elimina a necessidade de supervisão humana", "Porque substitui todas as integrações"],
+      "correta": "B",
+      "explicacao": "Agentes só agem com segurança quando têm dados confiáveis, permissões e regras."
+    },
+    {
+      "nivel": "Difícil", "tempo": 25,
+      "texto": "Qual cenário demonstra melhor “ativação de dados” e não apenas armazenamento?",
+      "opcoes": ["Guardar dados históricos em um repositório", "Usar o comportamento recente para atualizar um segmento e disparar uma jornada relevante", "Exportar uma planilha mensal", "Criar uma cópia de segurança"],
+      "correta": "B",
+      "explicacao": "Ativar dados é usar o que o cliente acabou de fazer para disparar uma ação relevante."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 30,
+      "texto": "Qual combinação melhor reduz o risco de um agente executar uma ação inadequada?",
+      "opcoes": ["Mais velocidade, mais autonomia e menos logs", "Dados confiáveis, controle de acesso, instruções, limites de ação e supervisão", "Mais prompts e menos integração", "Acesso irrestrito e revisão apenas no fim do ano"],
+      "correta": "B",
+      "explicacao": "O risco cai com dados confiáveis, controle de acesso, instruções, limites de ação e supervisão."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 30,
+      "texto": "Qual indicador demonstra melhor que um caso de Agentforce saiu de uma PoC e gerou valor operacional?",
+      "opcoes": ["Número de slides produzidos", "Quantidade de prompts testados", "Redução mensurável de tempo/custo ou aumento de resolução, com qualidade e controle", "Número de pessoas convidadas para a demonstração"],
+      "correta": "C",
+      "explicacao": "Valor operacional aparece em tempo, custo ou resolução medidos, com qualidade e controle."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 30,
+      "texto": "Qual situação é um melhor candidato inicial para um agente autônomo?",
+      "opcoes": ["Processo sem dono, com regras instáveis e dados incompletos", "Processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível", "Decisão de alto impacto sem revisão", "Atividade rara sem padrão conhecido"],
+      "correta": "B",
+      "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica e ação reversível."
+    },
+    {
+      "nivel": "Difícil", "tempo": 18,
+      "texto": "Segundo a retrospectiva, há quantos anos Capgemini e Salesforce mantêm uma parceria?",
+      "opcoes": ["8 anos", "11 anos", "16 anos", "22 anos"],
+      "correta": "C",
+      "explicacao": "São 16 anos de parceria entre Capgemini e Salesforce."
+    },
+    {
+      "nivel": "Final", "tempo": 20, "multiplicador": 2, "final": true,
+      "texto": "Qual combinação representa melhor o futuro da prática Salesforce?",
+      "opcoes": ["CRM + planilhas + automação", "Marketing + mídia + conteúdo", "Data + AI + Agents", "Cloud + ERP + infraestrutura"],
+      "correta": "C",
+      "explicacao": "Data + AI + Agents: o futuro da prática."
+    }
+  ],
+  "reservas": [
+    {
+      "nivel": "Fácil", "tempo": 15,
+      "texto": "Qual é a plataforma gratuita de aprendizado da Salesforce?",
+      "opcoes": ["Trailhead", "Dreamforce", "AppExchange", "Slack"],
+      "correta": "A",
+      "explicacao": "Trailhead é a plataforma gratuita de aprendizado da Salesforce."
+    },
+    {
+      "nivel": "Fácil", "tempo": 15,
+      "texto": "Qual é o evento anual da Salesforce realizado em São Francisco?",
+      "opcoes": ["Dreamforce", "Trailhead", "World Tour", "Connections"],
+      "correta": "A",
+      "explicacao": "O Dreamforce acontece todos os anos em São Francisco."
+    }
+  ]
+}
