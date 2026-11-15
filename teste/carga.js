@@ -129,6 +129,8 @@ class Jogador {
   const placar = io(URL, { transports: ['websocket'], reconnectionDelay: 150, reconnectionDelayMax: 500 });
   let publico = null, publicos = [];
   placar.on('estado', (e) => { publico = e; publicos.push(JSON.stringify(e)); });
+  let contagens = 0, contagensErradas = 0;
+  placar.on('contagem', (c) => { contagens += 1; if (typeof c.nome !== 'string' || typeof c.mascote !== 'string' || 'token' in c || 'opcao' in c) contagensErradas += 1; });
   const entrarNoPlacar = () => placar.emit('placar:entrar', { codigo }, (r) => { if (!r.ok) setTimeout(() => { if (placar.connected) entrarNoPlacar(); }, 300); });
   placar.on('connect', entrarNoPlacar);
   await esperar(() => publico && publico.total === N && painel.total === N && painel.conectados === N, 'placar e host com todos no lobby');
@@ -153,7 +155,24 @@ class Jogador {
     for (const j of emJogo()) conferir(!/"correta"|"explicacao"|"distribuicao"/.test(JSON.stringify(j.estado)), 'jogador não recebe gabarito durante a pergunta');
     conferir(!/"correta"|"explicacao"|"distribuicao"/.test(JSON.stringify(publico)), 'placar não recebe gabarito durante a pergunta');
     conferir(painel.pergunta.correta >= 0 && painel.resultado === undefined, 'host vê o gabarito, sem a distribuição, durante a pergunta');
+    conferirVivo(r, true);
     return painel.pergunta;
+  }
+  // Ranking ao vivo do placar: os 5 primeiros iguais aos do servidor, com a posição anterior,
+  // os pontos da rodada (no resultado) e quem do top 5 já respondeu (na pergunta).
+  function conferirVivo(r, naPergunta) {
+    const v = publico.vivo, topo = painel.jogadores.slice(0, 5), ultima = naPergunta ? r - 1 : r;
+    conferir(v && v.depois === ultima + 1, `ranking ao vivo do placar conta até a pergunta ${ultima + 1}`);
+    if (!v) return;
+    if (ultima < 0) { conferir(v.linhas.length === 0, 'ranking ao vivo vazio durante a primeira pergunta'); return; }
+    conferir(v.linhas.length === Math.min(5, painel.jogadores.length) && v.linhas.every((l, i) => l.nome === topo[i].nome && l.pontos === topo[i].pontos && l.posicao === i + 1), `ranking ao vivo igual ao do servidor (pergunta ${r + 1})`);
+    conferir(v.linhas.every((l) => (ultima === 0 ? l.antes === null : Number.isInteger(l.antes) && l.antes >= 1)), 'posição anterior no ranking ao vivo');
+    if (naPergunta) {
+      conferir(v.linhas.every((l) => l.respondeu === !!topo.find((x) => x.nome === l.nome).respondeu) && v.saindo.length === 0, 'quem do top 5 já respondeu');
+    } else {
+      for (const l of v.linhas) { const j = emJogo().find((x) => x.nome === l.nome); if (j && j.estado.voce.rodada) conferir(l.ganhou === j.estado.voce.rodada.pontos, `pontos da rodada de ${l.nome} no ranking ao vivo`); }
+      conferir(v.saindo.every((l) => l.posicao > 5 && l.antes <= 5), 'quem acabou de sair do top 5');
+    }
   }
   // Cada jogador decide a resposta e o momento; devolve o que cada um mandou.
   async function responderTodos(q, { quem = emJogo(), semResposta = true, ate = 1500 } = {}) {
@@ -192,6 +211,7 @@ class Jogador {
     const lider = emJogo().find((j) => j.estado.voce.posicao === 1), vice = emJogo().find((j) => j.estado.voce.posicao === 2);
     if (lider && vice) conferir(vice.estado.voce.acima.diferenca === lider.pontos - vice.pontos && lider.estado.voce.vantagem === lider.pontos - vice.pontos, 'distância até o próximo colocado');
     conferir(publico.resultado.distribuicao.reduce((s, n) => s + n, 0) === enviados.filter((e) => e[1] != null).length, 'distribuição das respostas no placar');
+    conferirVivo(r, false);
   }
   const emResultado = (r) => esperar(() => todosEm('resultado', r) && painel.fase === 'resultado' && publico.fase === 'resultado' && publico.rodada === r, `resultado ${r + 1} em todas as máquinas`, 40000);
 
@@ -363,6 +383,7 @@ class Jogador {
   const comandosDoHost = [];
   for (let r = 0; r < nAuto; r++) {
     await esperar(() => todosEm('pergunta', r) && publico.fase === 'pergunta' && publico.rodada === r && painel.rodada === r, `pergunta ${r + 1} começou sozinha`, 20000);
+    conferirVivo(r, true);
     const qa = painel.pergunta;
     const env = await responderTodos(qa, { semResposta: r % 3 === 0, ate: 400 });
     // Na primeira, quem não respondeu deixa a pergunta correr até o fim do tempo; nas outras, o host encerra para o ensaio andar.
@@ -417,6 +438,8 @@ class Jogador {
   conferir(publico.podio[0].pontos === ordemAuto[0].pontos, 'pódio do jogo automático com o maior placar');
   conferir(!comandosDoHost.some((c) => c === 'iniciar' || c === 'podio' || c === 'ranking'), `o host não precisou iniciar perguntas, mostrar o top 5 nem o pódio (comandos: ${comandosDoHost.join(', ') || 'nenhum'})`);
   conferir(painel.registro.some((x) => /Top 5 mostrado no placar depois da pergunta 4/.test(x.texto)) && painel.registro.some((x) => /Pódio mostrado/.test(x.texto)), 'registro das etapas automáticas');
+
+  conferir(contagens > 0 && contagensErradas === 0, `o placar recebe o nome e o mascote de quem respondeu, nunca a resposta (${contagens} avisos)`);
 
   etapa('Fechamento da sala');
   conferir((await acao('fecharSala')).fechada, 'fechar a sala');

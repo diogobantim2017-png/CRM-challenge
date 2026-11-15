@@ -391,7 +391,8 @@ io.on('connection', (socket) => {
     cb({ ok: true, opcao: d.opcao });
     const n = Object.keys(resp).length;
     const presentes = Object.values(sala.jogadores).filter((x) => x.conectado);
-    io.to('placar:' + sala.codigo).emit('contagem', { respondidas: n, conectados: presentes.length });
+    // O placar mostra na hora o mascote de quem respondeu (sem dizer o que a pessoa marcou).
+    io.to('placar:' + sala.codigo).emit('contagem', { respondidas: n, conectados: presentes.length, nome: j.nome, mascote: j.mascote });
     io.to('host:' + sala.codigo).emit('contagem', { respondidas: n, conectados: presentes.length, token: j.token });
     guardar(sala, false);
     // Se todos os conectados já responderam, não precisa esperar o cronômetro.

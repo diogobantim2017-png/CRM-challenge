@@ -83,12 +83,14 @@ function registrar(sala, texto) {
 
 /* ------------------------------------------------------------------ pontuação */
 // A pontuação é sempre refeita a partir das respostas guardadas: uma fonte só, igual para todas as telas.
-function calcular(sala) {
+// "ate" é a última pergunta que entra na conta (por padrão, a última já encerrada).
+const ultimaEncerrada = (sala) => (sala.fase === 'pergunta' ? sala.rodada - 1 : sala.rodada);
+function calcular(sala, ate) {
   const tabela = {};
   for (const j of Object.values(sala.jogadores)) {
     tabela[j.token] = { token: j.token, nome: j.nome, mascote: j.mascote, entrou: j.entrou, pontos: 0, acertos: 0, seq: 0, tempoCertas: 0, tempoFinal: null, hist: [] };
   }
-  const fechadas = sala.fase === 'pergunta' ? sala.rodada - 1 : sala.rodada;
+  const fechadas = ate ?? ultimaEncerrada(sala);
   for (let r = 0; r <= fechadas; r++) {
     const q = sala.fila[r];
     const resp = sala.respostas[r] || {};
@@ -153,12 +155,35 @@ function resumoRodada(sala) {
   return { correta: q.correta, explicacao: q.explicacao, distribuicao, respostas: Object.keys(resp).length, anulada: !!sala.anuladas[sala.rodada] };
 }
 
+// Ranking ao vivo do placar: os 5 primeiros com o mascote, a posição que tinham antes da última pergunta
+// encerrada e quanto ganharam nela. Durante uma pergunta, conta só as perguntas já encerradas (não entrega
+// quem acertou) e marca quem do top 5 já respondeu. No resultado, também manda quem acabou de sair do top 5,
+// para a tela mostrar essa pessoa descendo.
+const TOP_VIVO = 5;
+function rankingVivo(sala, p) {
+  const ultima = ultimaEncerrada(sala);
+  if (ultima < 0) return { depois: 0, linhas: [], saindo: [] };
+  const antes = ultima >= 1 ? calcular(sala, ultima - 1).tabela : null;
+  const atual = sala.respostas[sala.rodada] || {};
+  const naPergunta = sala.fase === 'pergunta';
+  const linhaVivo = (e) => {
+    const l = { nome: e.nome, mascote: e.mascote, pontos: e.pontos, posicao: e.posicao, antes: antes && antes[e.token] ? antes[e.token].posicao : null, ganhou: e.hist[ultima] ? e.hist[ultima].pontos : 0 };
+    if (naPergunta) l.respondeu = !!atual[e.token];
+    return l;
+  };
+  return {
+    depois: ultima + 1,
+    linhas: p.ranking.slice(0, TOP_VIVO).map(linhaVivo),
+    saindo: naPergunta || !antes ? [] : p.ranking.slice(TOP_VIVO).filter((e) => antes[e.token] && antes[e.token].posicao <= TOP_VIVO).map(linhaVivo),
+  };
+}
+
 function visaoPlacar(sala, p, quiz) {
   const v = base(sala, quiz);
   if (sala.fase === 'lobby') v.jogadores = Object.values(sala.jogadores).slice(-80).map((j) => ({ nome: j.nome, mascote: j.mascote }));
-  if (sala.fase === 'pergunta') { v.pergunta = perguntaPublica(sala); v.respondidas = respondidas(sala); }
+  if (sala.fase === 'pergunta') { v.pergunta = perguntaPublica(sala); v.respondidas = respondidas(sala); v.vivo = rankingVivo(sala, p); }
   if (sala.fase === 'resultado') {
-    v.pergunta = perguntaPublica(sala); v.resultado = resumoRodada(sala);
+    v.pergunta = perguntaPublica(sala); v.resultado = resumoRodada(sala); v.vivo = rankingVivo(sala, p);
     if (sala.rankingVisivel) v.ranking = p.ranking.slice(0, 5).map(linha);
   }
   if (sala.fase === 'podio') { v.podio = p.ranking.slice(0, 3).map(linha); v.ranking = p.ranking.slice(0, 5).map(linha); }
@@ -313,6 +338,6 @@ function csv(sala, tipo) {
 
 module.exports = {
   MASCOTES, VALIDADE_MS, PONTOS_BASE, BONUS_VELOCIDADE, BONUS_SEQUENCIA, SEQUENCIA_MINIMA,
-  normalizar, validarNome, perguntasValidas, novaSala, rodadaDeRanking, proximoPasso, registrar, calcular,
+  normalizar, validarNome, perguntasValidas, novaSala, rodadaDeRanking, proximoPasso, registrar, calcular, rankingVivo, TOP_VIVO,
   conectados, respondidas, visaoPlacar, visaoJogador, visaoHost, copiaDe, salaDeCopia, csv,
 };

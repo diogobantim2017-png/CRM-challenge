@@ -13,7 +13,7 @@ Os participantes jogam no navegador do PC, o placar aparece na tela compartilhad
 | Endereço | Quem usa | Para quê |
 | --- | --- | --- |
 | `/play` | Participantes | Entrar com nome e mascote e responder às perguntas |
-| `/scoreboard` | Todos, pela tela compartilhada | Código da sala, perguntas, porcentagens, top 5 e pódio |
+| `/scoreboard` | Todos, pela tela compartilhada | Código da sala, perguntas, porcentagens, ranking ao vivo, top 5 e pódio |
 | `/host` | Só o host, em outra janela | Criar a sala, começar o jogo, pausar se precisar, anular e baixar as planilhas |
 
 ## Como colocar no ar (uma vez só)
@@ -37,8 +37,10 @@ O Render dá 750 horas gratuitas por mês, somando todos os serviços gratuitos 
 1. **Dez minutos antes,** abra `/host`, entre com a senha e crie a sala com o código que está no slide (por exemplo, `SFC26`). Isso também acorda o site: no plano gratuito, ele dorme depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar.
 2. Clique em **Abrir o placar em outra janela** e deixe essa janela em tela cheia.
 3. **Na hora da gincana,** cole no chat do Teams o link direto da sala, que fica na central com o botão **Copiar**. No Teams, compartilhe só a janela do placar.
-4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 10 segundos na tela e a próxima pergunta começa. O top 5 aparece depois das perguntas 4, 8 e 11, e o pódio aparece no final. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
+4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 10 segundos na tela e a próxima pergunta começa. O top 5 em tela cheia aparece depois das perguntas 4, 8 e 11, e o pódio aparece no final. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
 5. **Depois,** baixe as planilhas (Respostas, Ranking e Acertos por pergunta) e feche a sala.
+
+**Ranking ao vivo:** assim que a primeira pergunta termina, a lateral do placar passa a mostrar os 5 primeiros, cada um com o seu mascote. Quando uma pergunta termina, eles trocam de lugar na tela, os pontos sobem e aparece quanto cada um ganhou e quem subiu ou desceu. Durante a pergunta, o mascote de quem responde aparece ao lado da contagem, e quem está no top 5 ganha um ✓ ao responder. O ranking nunca mostra quem acertou antes de a pergunta acabar.
 
 Prefere passar as perguntas à mão? Na central, clique em **Desligar e passar as perguntas à mão**. Aí cada pergunta só começa quando você clicar.
 

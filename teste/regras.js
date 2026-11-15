@@ -168,6 +168,29 @@ caso('distância até o próximo colocado e vantagem do líder', () => {
   assert.deepStrictEqual(v('Vice').acima, { posicao: 1, diferenca: 250 });
   assert.deepStrictEqual(v('Lanterna').acima, { posicao: 2, diferenca: 1250 });
 });
+caso('ranking ao vivo do placar: top 5 com a posição anterior, os pontos da rodada e quem saiu do top 5', () => {
+  const rodada1 = { A: [0, 0], B: [0, 2000], C: [0, 4000], D: [0, 6000], E: [0, 8000], F: [1, 0], G: null };
+  const rodada2 = { A: [0, 0], B: [0, 0], C: [1, 0], D: [0, 0], E: [0, 0], F: [1, 0], G: [1, 2000] };
+  const montar = (terceira, fase) => sala(Object.fromEntries(Object.keys(rodada1).map((n) => [n, [rodada1[n], rodada2[n], ...(terceira ? [terceira[n] || null] : [])]])), { fase });
+  const s = montar(null, 'resultado');
+  const v = J.visaoPlacar(s, J.calcular(s), quiz).vivo;
+  assert.strictEqual(v.depois, 2);
+  assert.deepStrictEqual(v.linhas.map((l) => [l.nome, l.posicao, l.antes, l.ganhou, l.pontos]), [['C', 1, 3, 1500, 2900], ['A', 2, 1, 0, 1500], ['F', 3, 6, 1500, 1500], ['B', 4, 2, 0, 1450], ['G', 5, 7, 1450, 1450]]);
+  assert.deepStrictEqual(v.saindo.map((l) => [l.nome, l.posicao, l.antes]), [['D', 6, 4], ['E', 7, 5]]);
+  // durante a pergunta 3: as respostas dela não mexem no ranking, e o placar sabe quem do top 5 já respondeu
+  const q = montar({ C: [2, 1000], F: [0, 500], D: [2, 300] }, 'pergunta');
+  const vq = J.visaoPlacar(q, J.calcular(q), quiz);
+  assert.deepStrictEqual(vq.vivo.linhas.map((l) => [l.nome, l.pontos, l.respondeu]), [['C', 2900, true], ['A', 1500, false], ['F', 1500, true], ['B', 1450, false], ['G', 1450, false]]);
+  assert.deepStrictEqual(vq.vivo.saindo, []);
+  assert.ok(!JSON.stringify(vq).includes('tok-') && !JSON.stringify(v).includes('tok-'));
+  // primeiro resultado: ainda não existe posição anterior; durante a primeira pergunta, o ranking ainda está vazio
+  const s1 = sala({ A: [[0, 0]], B: [[1, 0]] });
+  assert.ok(J.visaoPlacar(s1, J.calcular(s1), quiz).vivo.linhas.every((l) => l.antes === null));
+  const q1 = sala({ A: [[0, 0]], B: [null] }, { fase: 'pergunta' });
+  assert.deepStrictEqual(J.visaoPlacar(q1, J.calcular(q1), quiz).vivo, { depois: 0, linhas: [], saindo: [] });
+  // o top 5 em tela cheia continua aparecendo só quando é a hora dele
+  assert.strictEqual(J.visaoPlacar(s, J.calcular(s), quiz).ranking, undefined);
+});
 caso('planilhas: uma linha por resposta, e nomes nunca viram fórmula no Excel', () => {
   const s = sala({ Ana: [[0, 4000], [1, 5000]], Bia: [[1, 3000], null] });
   s.jogadores['tok-Ana-000000'].nome = '-Ana';
