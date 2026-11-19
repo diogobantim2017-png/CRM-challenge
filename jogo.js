@@ -1,5 +1,5 @@
 'use strict';
-// Regras do Salesforce Challenge: nomes, pontuação, ranking, o que cada tela pode ver,
+// Regras do Martech Challenge: nomes, pontuação, ranking, o que cada tela pode ver,
 // a cópia de segurança da sala e as planilhas de resultado.
 
 const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo', 'saasy'];
@@ -160,9 +160,11 @@ function resumoRodada(sala) {
 // quem acertou) e marca quem do top 5 já respondeu. No resultado, também manda quem acabou de sair do top 5,
 // para a tela mostrar essa pessoa descendo.
 const TOP_VIVO = 5;
+// O mesmo resultado vai para o placar e para todos os jogadores: fica guardado em "p" e é calculado uma vez só.
 function rankingVivo(sala, p) {
+  if (p.vivo) return p.vivo;
   const ultima = ultimaEncerrada(sala);
-  if (ultima < 0) return { depois: 0, linhas: [], saindo: [] };
+  if (ultima < 0) return (p.vivo = { depois: 0, linhas: [], saindo: [] });
   const antes = ultima >= 1 ? calcular(sala, ultima - 1).tabela : null;
   const atual = sala.respostas[sala.rodada] || {};
   const naPergunta = sala.fase === 'pergunta';
@@ -171,11 +173,11 @@ function rankingVivo(sala, p) {
     if (naPergunta) l.respondeu = !!atual[e.token];
     return l;
   };
-  return {
+  return (p.vivo = {
     depois: ultima + 1,
     linhas: p.ranking.slice(0, TOP_VIVO).map(linhaVivo),
     saindo: naPergunta || !antes ? [] : p.ranking.slice(TOP_VIVO).filter((e) => antes[e.token] && antes[e.token].posicao <= TOP_VIVO).map(linhaVivo),
-  };
+  });
 }
 
 function visaoPlacar(sala, p, quiz) {
@@ -210,6 +212,7 @@ function visaoJogador(sala, p, j, quiz) {
     v.pergunta = perguntaPublica(sala);
     v.resultado = { correta: r.correta, explicacao: r.explicacao, anulada: r.anulada };
     v.voce.rodada = e.hist[sala.rodada];
+    v.vivo = rankingVivo(sala, p);   // cada jogador acompanha o ranking ao vivo na própria tela
     if (sala.rankingVisivel) v.ranking = p.ranking.slice(0, 5).map(linha);
   }
   if (sala.fase === 'podio') {
@@ -333,7 +336,7 @@ function csv(sala, tipo) {
       });
     }
   }
-  return { nome: `salesforce-challenge-${sala.codigo}-${tipo}.csv`, csv: '﻿' + linhas.map((l) => l.map(cel).join(';')).join('\r\n') };
+  return { nome: `martech-challenge-${sala.codigo}-${tipo}.csv`, csv: '﻿' + linhas.map((l) => l.map(cel).join(';')).join('\r\n') };
 }
 
 module.exports = {

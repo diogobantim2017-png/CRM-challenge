@@ -1,5 +1,5 @@
 'use strict';
-// Salesforce Challenge 2026 — servidor do jogo.
+// Martech Challenge 2026 — servidor do jogo.
 // Um servidor só guarda a partida e avisa todas as máquinas ao mesmo tempo:
 //   /play        participantes
 //   /scoreboard  placar público (só mostra, não tem controle)
@@ -25,9 +25,9 @@ const HOST_ATIVO = SENHA_HOST.length >= 6;
 const CHAVE_HOST = HOST_ATIVO ? crypto.createHmac('sha256', SENHA_HOST).update('salesforce-challenge-host-v1').digest('hex') : '';
 // Tempos do jogo (os testes encurtam pelas variáveis de ambiente; no evento valem os padrões).
 const tempo = (nome, padrao) => { const v = Number(process.env[nome]); return Number.isFinite(v) && v >= 0 ? v : padrao; };
-const PREPARO_MS = tempo('PREPARO_MS', 3000);       // "Prepare-se": a pergunta aparece em todas as máquinas no mesmo instante
-const RESULTADO_MS = tempo('RESULTADO_MS', 10000);  // avanço automático: quanto tempo a resposta certa fica na tela
-const TOP5_MS = tempo('TOP5_MS', 8000);             // avanço automático: quanto tempo o top 5 fica na tela
+const PREPARO_MS = tempo('PREPARO_MS', 2000);       // "Prepare-se": a pergunta aparece em todas as máquinas no mesmo instante
+const RESULTADO_MS = tempo('RESULTADO_MS', 6000);  // avanço automático: quanto tempo a resposta certa fica na tela
+const TOP5_MS = tempo('TOP5_MS', 6000);             // avanço automático: quanto tempo o top 5 fica na tela
 const TOLERANCIA_MS = 300;      // folga de rede para respostas enviadas no último instante
 const LIMITE_JOGADORES = 3000;  // trava de segurança, bem acima de qualquer público real
 const LIMITE_SALAS = 50;
@@ -514,6 +514,6 @@ process.on('SIGTERM', () => {
 });
 
 servidor.listen(PORTA, () => {
-  console.log(`Salesforce Challenge no ar na porta ${PORTA}`);
+  console.log(`Martech Challenge no ar na porta ${PORTA}`);
   if (!HOST_ATIVO) console.log('ATENÇÃO: a senha do host não foi configurada. Crie a variável HOST_PASSWORD (6 caracteres ou mais) para liberar a central do host.');
 });

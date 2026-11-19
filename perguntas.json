@@ -1,106 +1,120 @@
 {
-  "titulo": "Salesforce Challenge 2026",
-  "subtitulo": "Data, AI & Agents: quanto você sabe sobre o futuro da prática?",
+  "titulo": "Martech Challenge 2026",
+  "subtitulo": "Quanto você acompanhou da nossa Martech Release 2026?",
   "perguntas": [
     {
-      "nivel": "Fácil", "tempo": 15,
+      "nivel": "Fácil", "tempo": 10,
       "texto": "O que significa a sigla CRM?",
       "opcoes": ["Customer Relationship Management", "Customer Revenue Marketing", "Corporate Relationship Model", "Customer Retention Management"],
       "correta": "A",
       "explicacao": "CRM é a gestão do relacionamento com o cliente."
     },
     {
-      "nivel": "Fácil", "tempo": 15,
-      "texto": "Qual solução Salesforce está mais diretamente ligada à automação de jornadas e comunicações de marketing?",
-      "opcoes": ["Marketing Cloud", "Service Cloud", "Sales Cloud", "Commerce Cloud"],
-      "correta": "A",
-      "explicacao": "Marketing Cloud cuida das jornadas e das comunicações de marketing."
+      "nivel": "Fácil", "tempo": 10,
+      "texto": "Qual capacidade da prática conecta conteúdo, UX, web e experiência digital?",
+      "opcoes": ["Contact Center & Service", "Content & Digital Experience", "Commerce", "Data, Integration & Analytics"],
+      "correta": "B",
+      "explicacao": "Content & Digital Experience junta conteúdo, UX, web e experiência digital, com as capacidades criativas da prática."
     },
     {
-      "nivel": "Média", "tempo": 20,
-      "texto": "Qual solução Salesforce tem como foco unificar e ativar dados de clientes vindos de diferentes fontes?",
-      "opcoes": ["Sales Cloud", "Service Cloud", "Data Cloud", "Experience Cloud"],
+      "nivel": "Média", "tempo": 12,
+      "texto": "Qual conceito representa uma visão integrada do cliente entre dados, CRM, canais e atendimento?",
+      "opcoes": ["Lead Scoring", "Marketing Automation", "Customer 360", "Cloud Computing"],
       "correta": "C",
-      "explicacao": "Data Cloud unifica os dados de clientes e deixa esses dados prontos para uso."
+      "explicacao": "Customer 360 é a visão integrada do cliente. A tecnologia varia; a visão integrada conecta o ecossistema."
     },
     {
-      "nivel": "Média", "tempo": 20,
-      "texto": "Um cliente quer conectar Marketing, Vendas e Atendimento e ter uma visão unificada do consumidor. Qual conceito representa melhor essa ideia?",
-      "opcoes": ["Customer 360", "Lead Scoring", "Cloud Computing", "Marketing Automation"],
-      "correta": "A",
-      "explicacao": "Customer 360 é a visão única do cliente entre Marketing, Vendas e Atendimento."
+      "nivel": "Atenção", "tempo": 15,
+      "texto": "Segundo a apresentação, quantos perfis unificados foram alcançados no case de Customer 360?",
+      "opcoes": ["9,4 milhões", "27 milhões", "94 milhões", "143 milhões"],
+      "correta": "C",
+      "explicacao": "No case de Customer 360, o Data Cloud chegou a 94 milhões de perfis unificados."
     },
     {
-      "nivel": "Difícil", "tempo": 25,
-      "texto": "Qual é a principal diferença entre um chatbot tradicional e um agente no Agentforce?",
-      "opcoes": ["O agente apenas responde mais rápido", "O agente pode usar contexto, raciocinar e executar ações autorizadas", "O chatbot utiliza dados e o agente não", "Não existe diferença prática"],
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual é a principal diferença entre um chatbot tradicional e um agente?",
+      "opcoes": ["O agente apenas responde mais rápido", "O agente usa contexto, raciocina e executa ações autorizadas", "O chatbot usa dados e o agente não", "Não existe diferença prática"],
       "correta": "B",
       "explicacao": "O agente usa contexto, raciocina e executa ações autorizadas. O chatbot tradicional segue respostas prontas."
     },
     {
-      "nivel": "Difícil", "tempo": 25,
-      "texto": "Por que governança de dados é crítica para o uso de IA e agentes?",
-      "opcoes": ["Porque aumenta automaticamente o volume de dados", "Porque agentes precisam de dados confiáveis, permissões e regras para agir com segurança", "Porque elimina a necessidade de supervisão humana", "Porque substitui todas as integrações"],
-      "correta": "B",
-      "explicacao": "Agentes só agem com segurança quando têm dados confiáveis, permissões e regras."
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "No ecossistema apresentado, qual parceiro aparece fortemente ligado a conteúdo, experiência, personalização e jornadas?",
+      "opcoes": ["Adobe", "Genesys", "ServiceNow", "SAP"],
+      "correta": "A",
+      "explicacao": "A Adobe entra em conteúdo, experiência, dados, personalização e jornadas, como no case de varejo da apresentação."
     },
     {
-      "nivel": "Difícil", "tempo": 25,
-      "texto": "Qual cenário demonstra melhor “ativação de dados” e não apenas armazenamento?",
-      "opcoes": ["Guardar dados históricos em um repositório", "Usar o comportamento recente para atualizar um segmento e disparar uma jornada relevante", "Exportar uma planilha mensal", "Criar uma cópia de segurança"],
-      "correta": "B",
-      "explicacao": "Ativar dados é usar o que o cliente acabou de fazer para disparar uma ação relevante."
-    },
-    {
-      "nivel": "Muito difícil", "tempo": 30,
-      "texto": "Qual combinação melhor reduz o risco de um agente executar uma ação inadequada?",
-      "opcoes": ["Mais velocidade, mais autonomia e menos logs", "Dados confiáveis, controle de acesso, instruções, limites de ação e supervisão", "Mais prompts e menos integração", "Acesso irrestrito e revisão apenas no fim do ano"],
-      "correta": "B",
-      "explicacao": "O risco cai com dados confiáveis, controle de acesso, instruções, limites de ação e supervisão."
-    },
-    {
-      "nivel": "Muito difícil", "tempo": 30,
-      "texto": "Qual indicador demonstra melhor que um caso de Agentforce saiu de uma PoC e gerou valor operacional?",
-      "opcoes": ["Número de slides produzidos", "Quantidade de prompts testados", "Redução mensurável de tempo/custo ou aumento de resolução, com qualidade e controle", "Número de pessoas convidadas para a demonstração"],
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual parceiro complementa o ecossistema principalmente em Contact Center e atendimento omnichannel?",
+      "opcoes": ["Adobe", "Microsoft", "Genesys", "SAP"],
       "correta": "C",
-      "explicacao": "Valor operacional aparece em tempo, custo ou resolução medidos, com qualidade e controle."
+      "explicacao": "A Genesys fica na camada de Contact Center: autoatendimento, roteamento inteligente e atendimento omnichannel."
     },
     {
-      "nivel": "Muito difícil", "tempo": 30,
-      "texto": "Qual situação é um melhor candidato inicial para um agente autônomo?",
-      "opcoes": ["Processo sem dono, com regras instáveis e dados incompletos", "Processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível", "Decisão de alto impacto sem revisão", "Atividade rara sem padrão conhecido"],
+      "nivel": "Muito difícil", "tempo": 20,
+      "texto": "Qual combinação reduz melhor o risco de um agente executar uma ação inadequada?",
+      "opcoes": ["Mais velocidade, mais autonomia e menos logs", "Mais prompts e menos integração", "Acesso irrestrito e revisão só no fim do ano", "Dados confiáveis, acesso controlado, instruções, limites, logs e supervisão"],
+      "correta": "D",
+      "explicacao": "O risco cai com dados confiáveis, acesso controlado, instruções, limites de ação, logs e supervisão."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 20,
+      "texto": "Qual é o melhor candidato inicial para automação agêntica?",
+      "opcoes": ["Processo sem dono, com regras instáveis e dados incompletos", "Processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível", "Decisão de alto impacto sem revisão", "Atividade rara, sem padrão conhecido"],
       "correta": "B",
-      "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica e ação reversível."
+      "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível."
     },
     {
-      "nivel": "Difícil", "tempo": 18,
-      "texto": "Segundo a retrospectiva, há quantos anos Capgemini e Salesforce mantêm uma parceria?",
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Em qual evento de 2026 o time da prática aparece nas fotos e a narrativa conecta IA, dados, integração, CX e Contact Center?",
+      "opcoes": ["BBDW 2026", "Dreamforce", "Agentforce World Tour", "Microsoft AI Tour"],
+      "correta": "A",
+      "explicacao": "No BB Digital Week 2026, em Brasília, a prática conectou IA agêntica, dados, integração, experiência do cliente e Contact Center."
+    },
+    {
+      "nivel": "Difícil", "tempo": 12,
+      "texto": "Há quantos anos Capgemini e Salesforce mantêm parceria, conforme a apresentação?",
       "opcoes": ["8 anos", "11 anos", "16 anos", "22 anos"],
       "correta": "C",
       "explicacao": "São 16 anos de parceria entre Capgemini e Salesforce."
     },
     {
-      "nivel": "Final", "tempo": 20, "multiplicador": 2, "final": true,
-      "texto": "Qual combinação representa melhor o futuro da prática Salesforce?",
-      "opcoes": ["CRM + planilhas + automação", "Marketing + mídia + conteúdo", "Data + AI + Agents", "Cloud + ERP + infraestrutura"],
-      "correta": "C",
-      "explicacao": "Data + AI + Agents: o futuro da prática."
+      "nivel": "Atenção", "tempo": 15,
+      "texto": "Segundo a apresentação, quais capacidades a Digital Agency conecta como uma entrega da prática Martech?",
+      "opcoes": ["Implantação de Salesforce, Adobe e Genesys nos clientes", "Licenças, suporte técnico, infraestrutura e segurança", "Só a criação de peças gráficas para eventos", "Estratégia, criação, conteúdo, UX, experiência digital e execução"],
+      "correta": "D",
+      "explicacao": "A Digital Agency conecta estratégia, criação, conteúdo, UX, experiência digital e execução, sem depender de uma tecnologia."
+    },
+    {
+      "nivel": "Final", "tempo": 18, "multiplicador": 2, "final": true,
+      "texto": "Qual combinação representa melhor a Martech Practice 2027?",
+      "opcoes": ["Uma única plataforma para Marketing, Vendas, Atendimento e Dados", "Connected + Intelligent + Agentic, apoiada por pessoas, dados, criatividade, plataformas e IA", "Mais ferramentas e mais PoCs de IA, cada frente operando separada", "Foco só em CRM, com a IA como um projeto paralelo"],
+      "correta": "B",
+      "explicacao": "Connected + Intelligent + Agentic: a Martech Practice 2027, apoiada por pessoas, dados, criatividade, plataformas e IA."
     }
   ],
   "reservas": [
     {
-      "nivel": "Fácil", "tempo": 15,
+      "nivel": "Fácil", "tempo": 10,
       "texto": "Qual é a plataforma gratuita de aprendizado da Salesforce?",
       "opcoes": ["Trailhead", "Dreamforce", "AppExchange", "Slack"],
       "correta": "A",
       "explicacao": "Trailhead é a plataforma gratuita de aprendizado da Salesforce."
     },
     {
-      "nivel": "Fácil", "tempo": 15,
+      "nivel": "Fácil", "tempo": 10,
       "texto": "Qual é o evento anual da Salesforce realizado em São Francisco?",
       "opcoes": ["Dreamforce", "Trailhead", "World Tour", "Connections"],
       "correta": "A",
       "explicacao": "O Dreamforce acontece todos os anos em São Francisco."
+    },
+    {
+      "nivel": "Média", "tempo": 12,
+      "texto": "Qual plataforma Salesforce unifica e ativa dados de diferentes fontes?",
+      "opcoes": ["Sales Cloud", "Service Cloud", "Experience Cloud", "Data Cloud"],
+      "correta": "D",
+      "explicacao": "O Data Cloud unifica os dados de clientes vindos de diferentes fontes e deixa esses dados prontos para uso."
     }
   ]
 }
