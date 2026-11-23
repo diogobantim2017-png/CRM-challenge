@@ -10,13 +10,6 @@
       "explicacao": "CRM é a gestão do relacionamento com o cliente."
     },
     {
-      "nivel": "Fácil", "tempo": 10,
-      "texto": "Qual capacidade da prática conecta conteúdo, UX, web e experiência digital?",
-      "opcoes": ["Contact Center & Service", "Content & Digital Experience", "Commerce", "Data, Integration & Analytics"],
-      "correta": "B",
-      "explicacao": "Content & Digital Experience junta conteúdo, UX, web e experiência digital, com as capacidades criativas da prática."
-    },
-    {
       "nivel": "Média", "tempo": 12,
       "texto": "Qual conceito representa uma visão integrada do cliente entre dados, CRM, canais e atendimento?",
       "opcoes": ["Lead Scoring", "Marketing Automation", "Customer 360", "Cloud Computing"],
@@ -36,13 +29,6 @@
       "opcoes": ["O agente apenas responde mais rápido", "O agente usa contexto, raciocina e executa ações autorizadas", "O chatbot usa dados e o agente não", "Não existe diferença prática"],
       "correta": "B",
       "explicacao": "O agente usa contexto, raciocina e executa ações autorizadas. O chatbot tradicional segue respostas prontas."
-    },
-    {
-      "nivel": "Difícil", "tempo": 15,
-      "texto": "No ecossistema apresentado, qual parceiro aparece fortemente ligado a conteúdo, experiência, personalização e jornadas?",
-      "opcoes": ["Adobe", "Genesys", "ServiceNow", "SAP"],
-      "correta": "A",
-      "explicacao": "A Adobe entra em conteúdo, experiência, dados, personalização e jornadas, como no case de varejo da apresentação."
     },
     {
       "nivel": "Difícil", "tempo": 15,
@@ -66,25 +52,11 @@
       "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível."
     },
     {
-      "nivel": "Difícil", "tempo": 15,
-      "texto": "Em qual evento de 2026 o time da prática aparece nas fotos e a narrativa conecta IA, dados, integração, CX e Contact Center?",
-      "opcoes": ["BBDW 2026", "Dreamforce", "Agentforce World Tour", "Microsoft AI Tour"],
-      "correta": "A",
-      "explicacao": "No BB Digital Week 2026, em Brasília, a prática conectou IA agêntica, dados, integração, experiência do cliente e Contact Center."
-    },
-    {
-      "nivel": "Difícil", "tempo": 12,
+      "nivel": "Atenção", "tempo": 12,
       "texto": "Há quantos anos Capgemini e Salesforce mantêm parceria, conforme a apresentação?",
       "opcoes": ["8 anos", "11 anos", "16 anos", "22 anos"],
       "correta": "C",
       "explicacao": "São 16 anos de parceria entre Capgemini e Salesforce."
-    },
-    {
-      "nivel": "Atenção", "tempo": 15,
-      "texto": "Segundo a apresentação, quais capacidades a Digital Agency conecta como uma entrega da prática Martech?",
-      "opcoes": ["Implantação de Salesforce, Adobe e Genesys nos clientes", "Licenças, suporte técnico, infraestrutura e segurança", "Só a criação de peças gráficas para eventos", "Estratégia, criação, conteúdo, UX, experiência digital e execução"],
-      "correta": "D",
-      "explicacao": "A Digital Agency conecta estratégia, criação, conteúdo, UX, experiência digital e execução, sem depender de uma tecnologia."
     },
     {
       "nivel": "Final", "tempo": 18, "multiplicador": 2, "final": true,

@@ -4,7 +4,7 @@
 const app = $('#app');
 const socket = io({ reconnectionDelay: 800, reconnectionDelayMax: 4000 });
 const GUARDA = 'sfc-jogador';
-const REGRAS = ['Responda antes do tempo acabar.', 'Acertar vale 1.000 pontos.', 'Quanto mais rápido, maior o bônus.', 'A pergunta final vale o dobro.', 'O top 3 aparece no pódio.', 'Vale o que você viu na retrospectiva.'];
+const REGRAS = ['Responda antes do tempo acabar.', 'Acertar vale 1.000 pontos.', 'Quanto mais rápido, maior o bônus.', 'A pergunta final vale o dobro.', 'O top 3 aparece no pódio.', 'Vale o que você viu nos slides de hoje.'];
 
 let codigo = limparCodigo(new URLSearchParams(location.search).get('sala'));
 let sessao = lerSessao();
@@ -26,7 +26,7 @@ function esquecer() {
   try { localStorage.removeItem(GUARDA); } catch (e) { /* nada a apagar */ }
   $('#quem').textContent = '';
 }
-function mostrar(largo, ...nos) { pararCronometro(); app.className = largo ? 'palco largo' : 'palco'; app.replaceChildren(...nos); }
+function mostrar(largo, ...nos) { pararCronometro(); pararVivo(); app.className = largo ? 'palco largo' : 'palco'; app.replaceChildren(...nos); }
 function personagem(nome) { const p = $('#personagem'); p.hidden = !nome; if (nome) p.src = `/img/${nome}.webp`; }
 
 /* ---------- conexão */
@@ -107,8 +107,9 @@ function telaCodigo(aviso) {
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') continuar(); });
   mostrar(true, h('div', { class: 'entrada entra' },
     h('div', { class: 'pilha' },
-      h('h1', { text: 'Salesforce Challenge 2026' }),
-      h('p', { class: 'lead', text: 'Data, AI & Agents: quanto você sabe sobre o futuro da prática?' }),
+      h('h1', { text: 'Martech Challenge 2026' }),
+      h('p', { class: 'lead', text: 'Pessoas, dados, criatividade, plataformas e IA' }),
+      h('p', { class: 'chamada', text: 'Quanto você acompanhou da nossa Martech Release 2026?' }),
       h('div', { class: 'cartao pilha' },
         h('div', { class: 'campo' }, h('label', { for: 'codigo', text: 'Código da sala' }), campo),
         erro,
@@ -149,7 +150,7 @@ function telaPerfil(aviso) {
   nome.addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
   mostrar(false, h('div', { class: 'pilha entra' },
     h('h1', { text: 'Quem vai jogar?' }),
-    h('p', { class: 'suave' }, 'Sala ', h('b', { text: codigo }), '. Escolha um nome e o seu mascote da Salesforce.'),
+    h('p', { class: 'suave' }, 'Sala ', h('b', { text: codigo }), '. Escolha um nome e um mascote.'),
     h('div', { class: 'cartao pilha' },
       h('div', { class: 'fila' }, previa, h('div', { class: 'campo cresce' }, h('label', { for: 'nome', text: 'Seu nome de jogador' }), nome)),
       h('h3', { text: 'Seu mascote' }), grade, erro,
@@ -160,6 +161,7 @@ function telaPerfil(aviso) {
 /* ---------- jogo */
 function telaLobby() {
   personagem('astro');
+  vivoAnimado = '';
   const v = estado.voce;
   const trocar = () => socket.timeout(10000).emit('jogador:sair', null, (falha, r) => {
     if (falha || r.erro) return;
@@ -174,6 +176,7 @@ function telaLobby() {
       h('div', { class: 'fila' }, avatar(v.mascote, 'g'), h('div', { class: 'pilha justa' },
         h('h1', { text: `Você entrou, ${v.nome}` }),
         h('p', { class: 'suave' }, 'Sala ', h('b', { text: estado.codigo }), '. Aguarde o host começar.'))),
+      h('p', { class: 'atencao', text: 'A apresentação também faz parte do desafio. Fique atento aos cases, números e capacidades da nossa Martech Release 2026.' }),
       h('p', {}, 'Participantes na sala: ', h('b', { id: 'total', text: estado.total })),
       h('div', { class: 'fila' }, h('button', { class: 'botao secundario pequeno', type: 'button', text: 'Trocar nome ou mascote', onclick: trocar }))),
     h('div', { class: 'cartao pilha' }, h('h2', { text: 'Como funciona' }), h('ul', { class: 'regras' }, REGRAS.map((r) => h('li', { text: r }))))));
@@ -181,6 +184,7 @@ function telaLobby() {
 
 function telaPergunta() {
   const q = estado.pergunta;
+  vivoAnimado = '';
   if (q.pausadaEm) {
     personagem('astro');
     mostrar(false, h('div', { class: 'pilha' }, cabecalhoPergunta(q), h('div', { class: 'preparo' }, h('h1', { text: 'Jogo pausado' }), h('p', { class: 'lead', text: 'O host pausou a pergunta. O tempo parado não conta.' }))));
@@ -242,42 +246,49 @@ document.addEventListener('keydown', (e) => {
   if (opcao && !opcao.disabled) { opcao.click(); const c = $('#confirmar'); if (c && !c.disabled) c.focus(); }
 });
 
+const FIGURAS = { codey: 343, appy: 404, astro: 352 };   // largura de cada imagem (todas com 560 de altura)
 function telaResultado() {
   const v = estado.voce, r = v.rodada, res = estado.resultado, q = estado.pergunta;
-  personagem(res.anulada ? 'astro' : r.correta ? 'codey' : 'appy');
+  // Aqui o personagem fica dentro do cartão do veredito, para a tela não pesar de um lado só.
+  personagem(null);
+  const figura = res.anulada ? 'astro' : r.correta ? 'codey' : 'appy';
   const titulo = res.anulada ? ['Pergunta anulada', ''] : r.correta ? ['Acertou!', 'certo'] : r.opcao == null ? ['Sem resposta', 'errado'] : ['Não foi desta vez', 'errado'];
-  const pontos = r.correta && !res.anulada && h('div', { class: 'pontos' },
-    h('div', {}, h('b', { text: fmt(r.base) }), 'pelo acerto'),
-    h('div', {}, h('b', { text: '+' + fmt(r.velocidade) }), 'pela velocidade'),
-    r.multiplicador > 1 && h('div', {}, h('b', { text: r.multiplicador + 'x' }), 'pergunta final'),
-    r.bonusSeq > 0 && h('div', {}, h('b', { text: '+' + fmt(r.bonusSeq) }), `por ${v.sequencia} acertos seguidos`),
-    h('div', {}, h('b', { class: 'destaque', text: fmt(r.pontos) }), 'pontos nesta rodada'));
+  const ganhou = r.correta && !res.anulada;
+  const rendeu = res.anulada ? 'Esta pergunta não conta pontos para ninguém.' : ganhou ? `+${fmt(r.pontos)} pontos nesta rodada` : 'Sem pontos nesta rodada';
+  const conta = ganhou ? `${fmt(r.base)} pelo acerto + ${fmt(r.velocidade)} pela velocidade` + (r.multiplicador > 1 ? ', em dobro na pergunta final' : '') + (r.bonusSeq > 0 ? ` + ${fmt(r.bonusSeq)} por ${v.sequencia} acertos seguidos` : '') : '';
   const distancia = v.acima
     ? (v.acima.diferenca > 0 ? `Faltam ${fmt(v.acima.diferenca)} pontos para alcançar o ${v.acima.posicao}º lugar.` : `Você está empatado em pontos com o ${v.acima.posicao}º lugar.`)
     : v.vantagem == null ? '' : v.vantagem > 0 ? `Você lidera com ${fmt(v.vantagem)} pontos de vantagem.` : 'Você lidera, empatado em pontos com o 2º lugar.';
-  mostrar(false, h('div', { class: 'pilha entra' },
-    h('div', { class: 'meta' }, h('span', { text: `Pergunta ${q.numero} de ${q.total}` })),
-    h('div', { class: 'veredito ' + titulo[1], text: titulo[0] }),
-    h('div', { class: 'cartao pilha justa' },
-      h('p', {}, 'Resposta certa: ', h('b', { text: `${LETRAS[res.correta]}) ${q.opcoes[res.correta]}` })),
-      r.opcao != null && !r.correta && h('p', { class: 'suave', text: `Você respondeu: ${LETRAS[r.opcao]}) ${q.opcoes[r.opcao]}` }),
-      res.explicacao && h('p', { class: 'suave', text: res.explicacao }),
-      res.anulada && h('p', { class: 'suave', text: 'O host anulou esta pergunta: ela não conta pontos para ninguém.' })),
-    pontos,
-    h('div', { class: 'pontos' },
-      h('div', {}, h('b', { text: fmt(v.pontos) }), 'seu total de pontos'),
-      h('div', {}, h('b', { text: v.posicao + 'º' }), `sua posição entre ${estado.total}`),
-      h('div', {}, h('b', { text: v.acertos }), v.acertos === 1 ? 'acerto até aqui' : 'acertos até aqui')),
-    distancia && h('p', { text: distancia }),
-    estado.ranking && h('div', { class: 'pilha' }, h('h2', { text: 'Top 5' }), h('div', { class: 'ranking' }, estado.ranking.map((e) => linhaRanking(e, e.posicao === v.posicao)))),
-    h('p', { class: 'suave proxima', id: 'proxima', 'aria-live': 'polite', text: estado.ultima ? 'Aguarde o pódio.' : 'Aguarde a próxima pergunta.' })));
+  // No computador: veredito, resposta e totais à esquerda, ranking à direita, com as bordas de cima e de baixo
+  // alinhadas. No celular, o ranking vem logo abaixo.
+  const voce = { nome: v.nome, mascote: v.mascote, pontos: v.pontos, posicao: v.posicao, ganhou: r.pontos };
+  const animar = animarVivoAgora(estado);
+  mostrar(false, h('div', { class: 'resultado-vivo entra' },
+    h('div', { class: 'rv-coluna' },
+      h('div', { class: 'cartao rv-veredito' },
+        h('div', { class: 'meta' }, h('span', { text: `Pergunta ${q.numero} de ${q.total}` })),
+        h('div', { class: 'veredito ' + titulo[1], text: titulo[0] }),
+        h('p', { class: 'rv-rendeu' + (ganhou ? ' ganhou' : ''), text: rendeu }),
+        conta && h('p', { class: 'rv-conta', text: conta }),
+        h('img', { class: 'rv-figura', src: `/img/${figura}.webp`, alt: '', width: String(FIGURAS[figura]), height: '560' })),
+      h('div', { class: 'cartao pilha justa rv-resposta' },
+        h('p', {}, 'Resposta certa: ', h('b', { text: `${LETRAS[res.correta]}) ${q.opcoes[res.correta]}` })),
+        r.opcao != null && !r.correta && h('p', { class: 'suave', text: `Você respondeu: ${LETRAS[r.opcao]}) ${q.opcoes[r.opcao]}` }),
+        res.explicacao && h('p', { class: 'suave', text: res.explicacao })),
+      h('div', { class: 'pontos rv-totais' },
+        h('div', {}, h('b', { text: fmt(v.pontos) }), 'seu total de pontos'),
+        h('div', {}, h('b', { text: v.posicao + 'º' }), `sua posição entre ${estado.total}`),
+        h('div', {}, h('b', { text: v.acertos }), v.acertos === 1 ? 'acerto até aqui' : 'acertos até aqui'))),
+    painelVivo(estado, { animar, voce, rodape: distancia }),
+    h('p', { class: 'suave proxima area-proxima', id: 'proxima', 'aria-live': 'polite', text: estado.ultima ? 'Aguarde o pódio.' : 'Aguarde a próxima pergunta.' })));
+  iniciarVivo();
   contagemProxima(estado, $('#proxima'));
 }
 
 function telaFinal() {
   personagem(null);
   const v = estado.voce;
-  const titulo = v.posicao === 1 ? 'Você é o Salesforce Champion 2026!' : v.posicao <= 3 ? `Você subiu ao pódio: ${v.posicao}º lugar` : `Você ficou em ${v.posicao}º lugar`;
+  const titulo = v.posicao === 1 ? 'Você é o Martech Champion 2026!' : v.posicao <= 3 ? `Você subiu ao pódio: ${v.posicao}º lugar` : `Você ficou em ${v.posicao}º lugar`;
   mostrar(false, h('div', { class: 'pilha entra' },
     h('h1', { text: titulo }),
     h('div', { class: 'pontos' },

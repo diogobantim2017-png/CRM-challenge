@@ -1,6 +1,6 @@
 # Martech Challenge 2026
 
-Gincana ao vivo do evento de fim de ano da Prática Martech da Capgemini: 13 perguntas sobre a Martech Release 2026, com ranking ao vivo e pódio.
+Gincana ao vivo do evento de fim de ano da Prática Martech da Capgemini: 9 perguntas sobre Martech, IA e a Martech Release 2026, com ranking ao vivo e pódio.
 Os participantes jogam no navegador do PC, o placar aparece na tela compartilhada do Teams e o host comanda tudo por uma central privada.
 
 - Não tem limite de participantes. O jogo foi testado com 150 jogadores ao mesmo tempo.
@@ -37,7 +37,7 @@ O Render dá 750 horas gratuitas por mês, somando todos os serviços gratuitos 
 1. **Dez minutos antes,** abra `/host`, entre com a senha e crie a sala com o código que está no slide (por exemplo, `SFC26`). Isso também acorda o site: no plano gratuito, ele dorme depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar.
 2. Clique em **Abrir o placar em outra janela** e deixe essa janela em tela cheia.
 3. **Na hora da gincana,** cole no chat do Teams o link direto da sala, que fica na central com o botão **Copiar**. No Teams, compartilhe só a janela do placar.
-4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 6 segundos na tela e a próxima pergunta começa. O top 5 em tela cheia aparece depois das perguntas 4, 8 e 12, e o pódio aparece no final. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
+4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 6 segundos na tela e a próxima pergunta começa. O top 5 em tela cheia aparece depois das perguntas 4 e 8, e o pódio aparece no final. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
 5. **Depois,** baixe as planilhas (Respostas, Ranking e Acertos por pergunta) e feche a sala.
 
 **Ranking ao vivo:** assim que a primeira pergunta termina, a lateral do placar passa a mostrar os 5 primeiros, cada um com o seu mascote. Quando uma pergunta termina, eles trocam de lugar na tela, os pontos sobem e aparece quanto cada um ganhou e quem subiu ou desceu. Durante a pergunta, o mascote de quem responde aparece ao lado da contagem, e quem está no top 5 ganha um ✓ ao responder. O ranking nunca mostra quem acertou antes de a pergunta acabar. Cada jogador também vê esse ranking na própria tela, depois de cada pergunta, com a sua linha destacada. Quem está fora do top 5 aparece logo abaixo da lista, com a sua posição. Assim dá para acompanhar sem olhar a tela compartilhada.

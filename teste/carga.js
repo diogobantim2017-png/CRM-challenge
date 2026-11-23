@@ -1,5 +1,5 @@
 'use strict';
-// Ensaio completo do Salesforce Challenge com jogadores simulados.
+// Ensaio completo do Martech Challenge com jogadores simulados.
 // Sobe o servidor, coloca N jogadores na sala e joga todas as perguntas conferindo: entrada e nomes,
 // pontuação, pausa, anulação, pergunta reserva, reconexão, top 5, planilhas e a recuperação da sala
 // depois de o servidor reiniciar (entre perguntas e no meio de uma pergunta).
@@ -14,8 +14,9 @@ const { io } = require('socket.io-client');
 const N = Math.max(30, Number(process.argv[2] || 150));
 const PORTA = 3100, URL = `http://localhost:${PORTA}`, SENHA = 'senha-do-ensaio';
 const RESULTADO_MS = 2000, TOP5_MS = 1500;
+const NQ = require('../perguntas.json').perguntas.length;   // perguntas da fila principal, sem as reservas
 const deRanking = (r, n) => r < n - 1 && ((r + 1) % 4 === 0 || r === n - 2);
-const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo', 'saasy'];
+const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo'];
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const pedir = (s, ev, dados) => new Promise((res, rej) => s.timeout(8000).emit(ev, dados, (falha, r) => (falha ? rej(new Error('sem resposta: ' + ev)) : res(r))));
 const baixar = (caminho) => new Promise((res, rej) => http.get(URL + caminho, (r) => { let t = ''; r.on('data', (d) => (t += d)); r.on('end', () => res({ status: r.statusCode, texto: t, cabecalhos: r.headers })); }).on('error', rej));
@@ -169,7 +170,9 @@ class Jogador {
     conferir(v.linhas.every((l) => (ultima === 0 ? l.antes === null : Number.isInteger(l.antes) && l.antes >= 1)), 'posição anterior no ranking ao vivo');
     if (naPergunta) {
       conferir(v.linhas.every((l) => l.respondeu === !!topo.find((x) => x.nome === l.nome).respondeu) && v.saindo.length === 0, 'quem do top 5 já respondeu');
+      conferir(emJogo().every((j) => j.estado.vivo === undefined), 'durante a pergunta, a tela do jogador não recebe o ranking ao vivo');
     } else {
+      conferir(emJogo().every((j) => JSON.stringify(j.estado.vivo) === JSON.stringify(v)), 'no resultado, cada jogador recebe o mesmo ranking ao vivo do placar');
       for (const l of v.linhas) { const j = emJogo().find((x) => x.nome === l.nome); if (j && j.estado.voce.rodada) conferir(l.ganhou === j.estado.voce.rodada.pontos, `pontos da rodada de ${l.nome} no ranking ao vivo`); }
       conferir(v.saindo.every((l) => l.posicao > 5 && l.antes <= 5), 'quem acabou de sair do top 5');
     }
@@ -317,7 +320,7 @@ class Jogador {
       conferir(emJogo().every((j, i) => j.estado.voce.pontos === antes[i]), 'os pontos voltam ao desfazer');
       const reservas = painel.reservas;
       conferir((await acao('reserva', reservas)).ok && (await acao('reserva', reservas)).erro, 'incluir uma pergunta reserva (sem incluir duas no clique repetido)');
-      await esperar(() => painel.perguntas === 13 && painel.reservas === reservas - 1, 'fila com 13 perguntas');
+      await esperar(() => painel.perguntas === NQ + 1 && painel.reservas === reservas - 1, `fila com ${NQ + 1} perguntas`);
       const sai = jogadores[N - 1];
       conferir((await acao('remover', sai.token)).ok, 'remover jogador');
       await esperar(() => sai.removido && painel.total === emJogo().length, 'jogador removido e avisado');
@@ -362,16 +365,16 @@ class Jogador {
   await esperar(() => publico.fase === 'podio' && emJogo().every((j) => j.estado.fase === 'podio'), 'pódio em todas as máquinas');
   const ordenado = [...emJogo()].sort((a, b) => b.pontos - a.pontos);
   conferir(publico.podio.length === 3 && publico.podio[0].pontos === ordenado[0].pontos && publico.podio[2].pontos === ordenado[2].pontos, 'pódio com os três maiores placares');
-  conferir(emJogo().every((j) => j.estado.voce.validas === 13), 'acertos contados sobre 13 perguntas válidas');
+  conferir(emJogo().every((j) => j.estado.voce.validas === NQ + 1), `acertos contados sobre ${NQ + 1} perguntas válidas`);
   const planilha = async (tipo) => (await pedir(host, 'host:exportar', { codigo, tipo })).csv.split('\r\n');
   const ranking = await planilha('ranking'), respostas = await planilha('respostas'), porPergunta = await planilha('perguntas');
   conferir(ranking.length === emJogo().length + 1 && ranking[1].includes(`"${publico.podio[0].nome}"`), 'planilha do ranking');
-  conferir(respostas.length === emJogo().length * 13 + 1, 'planilha de respostas: uma linha por jogador e pergunta');
-  conferir(porPergunta.length === 14, 'planilha de acertos por pergunta');
+  conferir(respostas.length === emJogo().length * (NQ + 1) + 1, 'planilha de respostas: uma linha por jogador e pergunta');
+  conferir(porPergunta.length === NQ + 2, 'planilha de acertos por pergunta');
 
   etapa('Reinício do jogo');
   conferir((await acao('reiniciar')).ok, 'reiniciar o jogo na mesma sala');
-  await esperar(() => emJogo().every((j) => j.estado.fase === 'lobby' && j.estado.voce.pontos === 0) && painel.perguntas === 12, 'todos de volta ao lobby, com zero ponto');
+  await esperar(() => emJogo().every((j) => j.estado.fase === 'lobby' && j.estado.voce.pontos === 0) && painel.perguntas === NQ, 'todos de volta ao lobby, com zero ponto');
   for (const j of emJogo()) { j.pontos = 0; j.seq = 0; }
 
   /* ---------- avanço automático */
@@ -421,11 +424,19 @@ class Jogador {
       conferir(publico.fase === 'resultado' && publico.rodada === 6, 'recuperado e pausado, o jogo não avança sozinho');
       conferir((await acao('retomar')).ok, 'retomar depois da recuperação'); comandosDoHost.push('retomar');
     }
-    if (r === 8) {
+    // "Avançar agora" na penúltima pergunta (ou na 9ª, em jogos maiores), depois da pausa e da reinicialização.
+    if (r === Math.min(8, nAuto - 2)) {
       etapa('  avançar agora, sem esperar a contagem');
       conferir((await acao('pular')).ok, 'avançar agora'); comandosDoHost.push('pular');
-      await esperar(() => todosEm('pergunta', 9), 'a pergunta 10 começou na hora', 1000);
-      conferir(Date.now() - inicioDoResultado < RESULTADO_MS, 'avançou antes do fim da contagem');
+      if (esperado === 'ranking') {
+        // quando o top 5 cai justo depois desta: ele entra na hora e a pergunta seguinte vem depois dele
+        await esperar(() => publico.ranking && publico.ranking.length === 5 && publico.proximoPasso === 'pergunta', 'o top 5 entrou na hora', 1000);
+        conferir(Date.now() - inicioDoResultado < RESULTADO_MS, 'avançou antes do fim da contagem');
+        await esperar(() => todosEm('pergunta', r + 1), `a pergunta ${r + 2} começou depois do top 5`, TOP5_MS + 3000);
+      } else {
+        await esperar(() => todosEm('pergunta', r + 1), `a pergunta ${r + 2} começou na hora`, 1000);
+        conferir(Date.now() - inicioDoResultado < RESULTADO_MS, 'avançou antes do fim da contagem');
+      }
       continue;
     }
     if (esperado === 'ranking') {

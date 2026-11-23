@@ -1,4 +1,4 @@
-/* Salesforce Challenge 2026 — visual das três telas: participante, placar público e central do host. */
+/* Martech Challenge 2026 — visual das três telas: participante, placar público e central do host. */
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Thin.woff2') format('woff2'); font-weight: 100; font-display: swap; }
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -33,7 +33,7 @@ img { max-width: 100%; }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- estrutura */
-.barra-marca { height: 6px; background: linear-gradient(90deg, #121A38, #0058AB 38%, #1DB8F2 62%, #09CCDA); }
+.barra-marca { height: 6px; background: linear-gradient(90deg, #121A38, #0058AB 30%, #1DB8F2 55%, #09CCDA 78%, #FFC857); }
 .topo { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; padding: 14px clamp(18px, 3vw, 44px); }
 .topo .assinatura { height: 40px; width: auto; flex: none; }
 .topo .assinatura + .marca { margin-left: 6px; }
@@ -92,6 +92,12 @@ body.com-rodape .palco { flex: 1 0 auto; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 17px; color: var(--nevoa); }
 .selo { padding: 3px 12px; border-radius: 999px; border: 1px solid var(--claro); color: var(--claro); font-weight: 400; font-size: 14px; }
 .selo.cheio { background: var(--turquesa); border-color: var(--turquesa); color: var(--noite); }
+.selo.nivel-turquesa { border-color: var(--turquesa); color: var(--turquesa); }
+.selo.nivel-amarelo { border-color: var(--alerta); color: var(--alerta); }
+.chamada { font-size: clamp(16px, 1.4vw, 19px); color: var(--turquesa); max-width: 44ch; }
+.atencao { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255, 200, 87, .45); background: rgba(255, 200, 87, .10); color: var(--alerta); font-weight: 400; font-size: 16px; }
+.atencao::before { content: "!"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--alerta); color: var(--noite); font-size: 14px; flex: none; }
+.placar .atencao { font-size: min(1.5vw, 2.6vh); padding: .5em .9em; }
 .enunciado { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.25; }
 .tempo { display: flex; align-items: center; gap: 16px; }
 .tempo .trilho { flex: 1; height: 12px; border-radius: 999px; background: var(--painel-2); overflow: hidden; }
@@ -238,31 +244,28 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .placar span.proxima { margin-left: 1.4em; }
 .proxima-host { margin: 0; font-size: 20px; font-weight: 400; color: var(--claro); }
 
-/* ---------- ranking ao vivo: os 5 primeiros, sempre ao lado da pergunta e do resultado */
-.jogo-vivo { display: grid; grid-template-columns: minmax(0, 1fr) min(27vw, 440px); gap: min(2.6vw, 44px); align-items: center; min-height: 0; }
-.jogo-vivo .principal { display: grid; gap: min(2.4vh, 26px); align-content: center; min-width: 0; }
-.jogo-vivo .principal.preparo { gap: 6px; }
-.placar .jogo-vivo .enunciado { font-size: min(2.5vw, 4.9vh); }
-.placar .jogo-vivo .opcao { font-size: min(1.55vw, 2.95vh); }
-.placar .jogo-vivo .preparo .numero { font-size: min(17vw, 34vh); }
-.vivo { --slot: min(10.4vh, 6vw, 100px); --vao: min(1vh, 10px); display: grid; gap: min(1.8vh, 18px); padding: min(1.5vw, 24px); background: rgba(27, 37, 72, 0.94); border: 1px solid var(--linha); border-radius: var(--raio); }
+/* ---------- ranking ao vivo: os 5 primeiros com o mascote, na tela de cada jogador e no placar */
+.vivo { --slot: 66px; --vao: 8px; display: flex; flex-direction: column; gap: 14px; padding: 18px; background: rgba(27, 37, 72, 0.94); border: 1px solid var(--linha); border-radius: var(--raio); }
 .vivo-cab { display: grid; gap: 2px; }
-.placar .vivo-cab h2 { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: min(1.6vw, 2.9vh); }
-.vivo-cab p { font-size: min(1.1vw, 2vh); color: var(--nevoa); }
+.vivo-cab h2 { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: 21px; }
+.vivo-cab p { font-size: 14px; color: var(--nevoa); }
 .aovivo { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--errado); }
-.vivo-lista { position: relative; height: calc(var(--n) * var(--slot)); overflow: hidden; }
+.vivo-lista { flex: none; position: relative; height: calc(var(--n) * var(--slot)); overflow: hidden; }
 .vivo-item { position: absolute; top: 0; left: 0; right: 0; height: var(--slot); padding-bottom: var(--vao); }
-.vivo-cartao { height: 100%; display: grid; grid-template-columns: min(3.2vw, 5.6vh) auto minmax(0, 1fr); align-items: center; gap: min(1vw, 16px); padding: 0 min(1.1vw, 18px) 0 min(0.8vw, 12px); background: var(--painel-2); border: 1px solid var(--linha); border-radius: 14px; }
+.vivo-cartao { height: 100%; display: grid; grid-template-columns: 40px auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 0 14px 0 8px; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 14px; }
 .vivo-item.lider .vivo-cartao { background: rgba(0, 88, 171, 0.6); border-color: var(--claro); }
-.vivo-pos { font-weight: 100; font-size: min(2.3vw, 4.1vh); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.vivo-item.eu .vivo-cartao, .vivo-voce .vivo-cartao { border-color: var(--claro); box-shadow: inset 0 0 0 1px var(--claro); }
+.vivo-pos { font-weight: 100; font-size: 28px; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
 .vivo-foto { position: relative; display: block; }
-.vivo-foto .avatar { display: block; width: min(3.6vw, 6.3vh); height: min(3.6vw, 6.3vh); }
-.vivo-check { position: absolute; right: -3px; bottom: -3px; width: min(1.5vw, 2.6vh); height: min(1.5vw, 2.6vh); min-width: 16px; min-height: 16px; border-radius: 50%; background: var(--certo); box-shadow: 0 0 0 2px var(--painel-2); transform: scale(0); }
+.vivo-foto .avatar { display: block; width: 42px; height: 42px; }
+.vivo-check { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; background: var(--certo); box-shadow: 0 0 0 2px var(--painel-2); transform: scale(0); }
 .vivo-check::after { content: ''; position: absolute; left: 34%; top: 18%; width: 28%; height: 46%; border: solid var(--noite); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .vivo-item.respondeu .vivo-check { transform: scale(1); }
 .vivo-info { display: grid; gap: 2px; min-width: 0; line-height: 1.2; }
-.vivo-nome { font-weight: 400; font-size: min(1.45vw, 2.6vh); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vivo-linha { display: flex; align-items: center; gap: min(0.7vw, 12px); font-size: min(1.15vw, 2.1vh); color: var(--nevoa); white-space: nowrap; }
+.vivo-topo { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vivo-nome { min-width: 0; font-weight: 400; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vivo-eu { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--claro); color: var(--noite); font-weight: 400; font-size: 12px; line-height: 1.5; }
+.vivo-linha { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--nevoa); white-space: nowrap; }
 .vivo-pts { font-weight: 400; color: var(--branco); font-variant-numeric: tabular-nums; }
 .vivo-ganho { display: inline-block; font-weight: 400; color: var(--certo); font-variant-numeric: tabular-nums; }
 .vivo-seta { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -272,10 +275,58 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .vivo-seta.desce { color: var(--errado); }
 .vivo-seta.desce::before { border-top: 0.52em solid currentColor; }
 .vivo-item.antes .vivo-ganho, .vivo-item.antes .vivo-seta { visibility: hidden; }
+.vivo-voce { flex: none; display: grid; gap: 4px; }
+.vivo-rodape { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linha); font-size: 14px; line-height: 1.45; color: var(--nevoa); }
+.vivo-voce::before { content: '···'; justify-self: center; color: var(--nevoa); letter-spacing: 3px; line-height: 0.8; }
+.vivo-voce .vivo-cartao { height: calc(var(--slot) - var(--vao)); }
+
+/* tela do jogador: veredito, resposta e totais à esquerda e ranking à direita, com as bordas de cima e de baixo
+   alinhadas (os cartões do veredito e da resposta crescem juntos para igualar a altura do ranking).
+   No celular, o ranking vem logo abaixo. */
+.resultado-vivo { display: grid; gap: 16px; grid-template-areas: "principal" "vivo" "proxima"; }
+.rv-coluna { grid-area: principal; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.resultado-vivo > .vivo { grid-area: vivo; }
+.resultado-vivo > .area-proxima { grid-area: proxima; }
+.rv-veredito { position: relative; flex: 1 0 auto; display: grid; gap: 6px; align-content: center; padding-right: 150px; }
+.rv-veredito .veredito { font-size: clamp(36px, 3.3vw, 44px); margin: 2px 0 4px; }
+.rv-rendeu { font-size: 20px; }
+.rv-rendeu.ganhou { color: var(--claro); }
+.rv-conta { font-size: 14px; color: var(--nevoa); }
+.rv-figura { position: absolute; right: 18px; bottom: 0; height: 160px; max-height: calc(100% - 12px); width: auto; pointer-events: none; }
+.rv-resposta { flex: 1 0 auto; align-content: center; }
+@media (min-width: 900px) {
+  .resultado-vivo { grid-template-columns: minmax(0, 1fr) 330px; grid-template-areas: "principal vivo" "proxima proxima"; column-gap: 24px; align-items: stretch; }
+}
+.rv-totais { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 599px) {
+  .rv-veredito { padding-right: clamp(18px, 2.4vw, 30px); }
+  .rv-figura { display: none; }
+  .rv-totais { gap: 8px; }
+  .rv-totais div { padding: 10px 12px; font-size: 13px; }
+  .rv-totais b { font-size: 26px; }
+}
+
+/* placar: o painel acompanha o tamanho da tela compartilhada */
+.jogo-vivo { display: grid; grid-template-columns: minmax(0, 1fr) min(27vw, 440px); gap: min(2.6vw, 44px); align-items: center; min-height: 0; }
+.jogo-vivo .principal { display: grid; gap: min(2.4vh, 26px); align-content: center; min-width: 0; }
+.jogo-vivo .principal.preparo { gap: 6px; }
+.placar .jogo-vivo .enunciado { font-size: min(2.5vw, 4.9vh); }
+.placar .jogo-vivo .opcao { font-size: min(1.55vw, 2.95vh); }
+.placar .jogo-vivo .preparo .numero { font-size: min(17vw, 34vh); }
+.placar .vivo { --slot: min(10.4vh, 6vw, 100px); --vao: min(1vh, 10px); gap: min(1.8vh, 18px); padding: min(1.5vw, 24px); }
+.placar .vivo-cab h2 { font-size: min(1.6vw, 2.9vh); }
+.placar .vivo-cab p { font-size: min(1.1vw, 2vh); }
+.placar .vivo-cartao { grid-template-columns: min(3.2vw, 5.6vh) auto minmax(0, 1fr); gap: min(1vw, 16px); padding: 0 min(1.1vw, 18px) 0 min(0.8vw, 12px); }
+.placar .vivo-pos { font-size: min(2.3vw, 4.1vh); }
+.placar .vivo-foto .avatar { width: min(3.6vw, 6.3vh); height: min(3.6vw, 6.3vh); }
+.placar .vivo-check { width: min(1.5vw, 2.6vh); height: min(1.5vw, 2.6vh); min-width: 16px; min-height: 16px; }
+.placar .vivo-nome { font-size: min(1.45vw, 2.6vh); }
+.placar .vivo-linha { gap: min(0.7vw, 12px); font-size: min(1.15vw, 2.1vh); }
 .quem { display: inline-flex; align-items: center; margin-left: 0.9em; vertical-align: middle; }
 .quem .avatar { width: min(2.3vw, 4.2vh); height: min(2.3vw, 4.2vh); margin-left: calc(min(2.3vw, 4.2vh) * -0.3); box-shadow: 0 0 0 2px var(--noite); }
 .quem .avatar:first-child { margin-left: 0; }
 @media (max-width: 900px) { .jogo-vivo { grid-template-columns: 1fr; } }
+
 @media (prefers-reduced-motion: no-preference) {
   .vivo-item { transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
   .vivo-check { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }

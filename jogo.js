@@ -2,7 +2,7 @@
 // Regras do Martech Challenge: nomes, pontuação, ranking, o que cada tela pode ver,
 // a cópia de segurança da sala e as planilhas de resultado.
 
-const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo', 'saasy'];
+const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo'];
 const PONTOS_BASE = 1000;        // acerto
 const BONUS_VELOCIDADE = 500;    // máximo, cai de forma linear até zero no fim do tempo
 const BONUS_SEQUENCIA = 150;     // por acerto, a partir do terceiro acerto seguido

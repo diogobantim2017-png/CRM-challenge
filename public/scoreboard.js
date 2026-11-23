@@ -7,9 +7,6 @@ let codigo = limparCodigo(new URLSearchParams(location.search).get('sala'));
 let estado = null, chaveTela = '';
 let conhecidos = new Set();
 let tentativas = 0, novaTentativa = 0;
-// ranking ao vivo: animações em andamento e qual resultado já foi animado
-const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let timersVivo = [], quadrosVivo = [], vivoAnimado = '', vivoInicio = null;
 
 function mostrar(classe, ...nos) { pararCronometro(); pararVivo(); app.className = ('conteudo ' + (classe || '')).trim(); app.replaceChildren(...nos); }
 const ajustarGalera = () => { const g = $('#galera'); if (g) g.classList.toggle('transborda', g.scrollHeight > g.clientHeight + 2); };
@@ -84,7 +81,8 @@ function telaLobby() {
       h('div', { class: 'pilha justa' },
         h('h1', { text: 'Entre no jogo' }),
         h('p', { class: 'info' }, 'Abra ', h('b', { text: location.host + '/play' }), ' no navegador do PC e digite o código, ou clique no link do chat do Teams'),
-        h('div', { class: 'codigo-sala', text: estado.codigo })),
+        h('div', { class: 'codigo-sala', text: estado.codigo }),
+        h('p', { class: 'atencao', text: 'A apresentação também faz parte do desafio. Fique atento aos cases, números e capacidades da nossa Martech Release 2026.' })),
       h('img', { class: 'astro', src: '/img/astro.webp', alt: '' })),
     h('p', { class: 'contador', id: 'contagem' }),
     h('div', { class: 'galera', id: 'galera' }));
@@ -95,7 +93,7 @@ function atualizarLobby(primeira) {
   const galera = $('#galera'), contagem = $('#contagem');
   if (!galera || !contagem) return;
   const n = estado.total;
-  contagem.replaceChildren(...(n === 0 ? ['Aguardando os primeiros Trailblazers'] : [h('b', { class: 'destaque', text: n }), n === 1 ? ' Trailblazer na sala' : ' Trailblazers na sala']));
+  contagem.replaceChildren(...(n === 0 ? ['Aguardando os primeiros participantes'] : [h('b', { class: 'destaque', text: n }), n === 1 ? ' participante na sala' : ' participantes na sala']));
   const nomes = new Map(estado.jogadores.map((j) => [j.nome, j.mascote]));
   for (const el of [...galera.children]) {
     if (nomes.get(el.dataset.nome) !== el.dataset.mascote) { conhecidos.delete(el.dataset.nome); el.remove(); }
@@ -110,7 +108,7 @@ function atualizarLobby(primeira) {
 }
 
 // Pergunta e resultado: o conteúdo à esquerda e o ranking ao vivo à direita.
-const comVivo = (principal, animar = false) => h('div', { class: 'jogo-vivo' }, principal, painelVivo(estado, animar));
+const comVivo = (principal, animar = false) => h('div', { class: 'jogo-vivo' }, principal, painelVivo(estado, { animar }));
 
 function telaPergunta() {
   const q = estado.pergunta;
@@ -144,10 +142,7 @@ function telaResultado() {
     return;
   }
   const total = Math.max(1, r.respostas);
-  // O ranking se reorganiza uma vez por resultado: se a tela for redesenhada (pausa, top 5), ele já aparece pronto.
-  const chave = `${estado.rodada}|${r.anulada}`;
-  const animar = !semMovimento && vivoAnimado !== chave;
-  vivoAnimado = chave;
+  const animar = animarVivoAgora(estado);
   mostrar(false, comVivo(h('div', { class: 'principal' }, cabecalhoPergunta(q), h('h2', { class: 'enunciado', text: q.texto }),
     h('div', { class: 'opcoes' }, q.opcoes.map((t, i) => h('div', { class: 'opcao' + (i === r.correta ? ' certa' : ''), 'data-i': i },
       h('span', { class: 'letra', text: LETRAS[i] }),
@@ -160,97 +155,12 @@ function telaResultado() {
   contagemProxima(estado, $('#proxima'));
 }
 
-/* ---------- ranking ao vivo: os 5 primeiros, com o mascote de cada um */
-function pararVivo() { timersVivo.forEach(clearTimeout); quadrosVivo.forEach(cancelAnimationFrame); timersVivo = []; quadrosVivo = []; }
-function iniciarVivo() { const comecar = vivoInicio; vivoInicio = null; if (comecar) comecar(); }
-const assinaturaVivo = (v) => (v ? v.linhas.map((l) => `${l.nome}:${l.pontos}:${l.posicao}`).join('|') : '');
-const naVaga = (el, vaga) => { el.style.transform = `translateY(${vaga * 100}%)`; };
-
-function setaVivo(l) {
-  if (l.antes == null || l.antes === l.posicao) return null;
-  const subiu = l.antes > l.posicao, casas = Math.abs(l.antes - l.posicao);
-  return h('span', { class: 'vivo-seta ' + (subiu ? 'sobe' : 'desce'), title: `${subiu ? 'Subiu' : 'Desceu'} ${casas} ${casas === 1 ? 'posição' : 'posições'}`, text: casas });
-}
-function itemVivo(l, comGanho) {
-  return h('div', { class: 'vivo-item' + (l.respondeu ? ' respondeu' : ''), 'data-nome': l.nome },
-    h('div', { class: 'vivo-cartao' },
-      h('span', { class: 'vivo-pos', text: l.posicao + 'º' }),
-      h('span', { class: 'vivo-foto' }, avatar(l.mascote), h('i', { class: 'vivo-check', title: 'Já respondeu' })),
-      h('span', { class: 'vivo-info' },
-        h('span', { class: 'vivo-nome', text: l.nome }),
-        h('span', { class: 'vivo-linha' },
-          h('span', {}, h('b', { class: 'vivo-pts', text: fmt(l.pontos) }), ' pts'),
-          comGanho && l.ganhou > 0 && h('span', { class: 'vivo-ganho', text: '+' + fmt(l.ganhou) }),
-          setaVivo(l)))));
-}
-
-// Monta o painel. Com "animar" (só no resultado), cada pessoa começa no lugar em que estava antes da pergunta
-// e, depois que o público vê a resposta certa, todos deslizam para a posição nova, com os pontos subindo.
-function painelVivo(e, animar) {
-  const v = e.vivo;
-  const painel = h('aside', { class: 'vivo', id: 'vivo', 'data-assinatura': assinaturaVivo(v) },
-    h('div', { class: 'vivo-cab' },
-      h('h2', {}, h('span', { class: 'aovivo', 'aria-hidden': 'true' }), 'Ranking ao vivo'),
-      h('p', { text: v && v.depois > 0 ? `Depois da pergunta ${v.depois} de ${e.perguntas}` : 'Começa quando a primeira pergunta terminar' })));
-  if (!v || !v.linhas.length) return painel;
-  const n = v.linhas.length, noResultado = e.fase === 'resultado';
-  // A altura vem do número de linhas. Vai pelo CSSOM porque o site não aceita atributo style (política de segurança).
-  const lista = h('div', { class: 'vivo-lista' });
-  lista.style.setProperty('--n', String(n));
-  const itens = v.linhas.map((l) => ({ l, el: itemVivo(l, noResultado), sai: false }));
-  if (animar && noResultado) for (const l of v.saindo || []) itens.push({ l, el: itemVivo(l, false), sai: true });
-  lista.append(...itens.map((it) => it.el));
-  painel.append(lista);
-
-  const chegar = (it, contando) => {
-    const { l, el } = it;
-    if (it.sai) { naVaga(el, n); el.style.opacity = '0'; return; }
-    naVaga(el, l.posicao - 1);
-    el.style.opacity = '';
-    el.classList.remove('antes');
-    el.classList.toggle('chegou', contando);
-    el.classList.toggle('lider', l.posicao === 1);
-    $('.vivo-pos', el).textContent = l.posicao + 'º';
-    const pts = $('.vivo-pts', el);
-    if (contando && l.ganhou > 0) contarPontos(pts, l.pontos - l.ganhou, l.pontos); else pts.textContent = fmt(l.pontos);
-  };
-  if (!animar) { itens.forEach((it) => chegar(it, false)); return painel; }
-
-  // Quem acabou de entrar no top 5 surge já no lugar novo, subindo de leve; quem sobe passa por cima dos outros.
-  // No primeiro resultado, os cinco aparecem um a um, do 5º para o 1º.
-  const primeira = v.linhas.every((l) => l.antes == null);
-  for (const it of itens) {
-    const { l, el } = it;
-    const estava = l.antes != null && l.antes <= n;
-    naVaga(el, estava ? l.antes - 1 : l.posicao - 0.4);
-    if (!estava) el.style.opacity = '0';
-    el.style.zIndex = it.sai ? '0' : estava && l.antes > l.posicao ? '2' : '1';
-    el.classList.add('antes');
-    $('.vivo-pos', el).textContent = (estava ? l.antes : l.posicao) + 'º';
-    $('.vivo-pts', el).textContent = fmt(l.pontos - l.ganhou);
-  }
-  vivoInicio = () => timersVivo.push(setTimeout(() => {
-    for (const it of itens) {
-      timersVivo.push(setTimeout(() => chegar(it, true), primeira ? (n - it.l.posicao) * 280 : 0));
-      if (it.sai) timersVivo.push(setTimeout(() => it.el.remove(), 1200));
-    }
-  }, 1400));
-  return painel;
-}
-function contarPontos(el, de, para) {
-  const t0 = performance.now(), duracao = 900;
-  const passo = (t) => {
-    const k = Math.min(1, (t - t0) / duracao);
-    el.textContent = fmt(Math.round(de + (para - de) * (1 - Math.pow(1 - k, 3))));
-    if (k < 1) quadrosVivo.push(requestAnimationFrame(passo));
-  };
-  quadrosVivo.push(requestAnimationFrame(passo));
-}
+/* ---------- ranking ao vivo (o painel em si fica em comum.js, igual ao da tela do jogador) */
 // Chegou um estado com a mesma tela: se o top 5 mudou (alguém entrou ou foi removido), redesenha só o painel.
 function sincronizarVivo(e) {
   const painel = $('#vivo');
   if (!painel) return;
-  if (painel.dataset.assinatura !== assinaturaVivo(e.vivo)) { pararVivo(); vivoInicio = null; painel.replaceWith(painelVivo(e, false)); return; }
+  if (painel.dataset.assinatura !== assinaturaVivo(e.vivo)) { pararVivo(); vivoInicio = null; painel.replaceWith(painelVivo(e)); return; }
   if (e.fase === 'pergunta') for (const l of e.vivo.linhas) if (l.respondeu) marcarRespondeu(l.nome);
 }
 // Durante a pergunta: o ✓ aparece no mascote de quem do top 5 já respondeu,
@@ -267,7 +177,7 @@ function mostrarQuemRespondeu(mascote) {
 
 function telaPodio() {
   mostrar(false, h('div', { class: 'pilha limite-podio' },
-    h('h1', { text: 'Salesforce Champion 2026' }),
+    h('h1', { text: 'Martech Champion 2026' }),
     blocoPodio(estado.podio, true),
     h('div', { class: 'ranking' }, estado.ranking.slice(3).map((e) => linhaRanking(e)))));
 }

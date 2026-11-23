@@ -195,11 +195,17 @@ function linkCopia(rotulo, url) {
 function fala(e) {
   if (e.fase === 'lobby') return '“Todo mundo entrou? Vamos começar com duas perguntas para aquecer.”';
   if (e.fase !== 'resultado') return '';
-  if (e.ultima) return '“E o Salesforce Champion 2026 é...”';
+  if (e.ultima) return '“E o Martech Champion 2026 é...”';
   if (e.proxima && e.proxima.multiplicador > 1) return '“Agora vale o dobro. Mesmo quem não está no top 3 ainda pode virar o jogo.”';
   if (e.rankingVisivel) return '“Tem mudança no ranking. Ainda dá para buscar o pódio.”';
   if (e.rodada === 1) return '“A partir de agora, a velocidade começa a fazer diferença.”';
   return '';
+}
+// Em quais perguntas o top 5 aparece no avanço automático: a cada 4 e antes da final (mesma regra do servidor).
+function perguntasDoTop5(total) {
+  const lista = [];
+  for (let r = 0; r < total - 1; r++) if ((r + 1) % 4 === 0 || r === total - 2) lista.push(r + 1);
+  return lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : String(lista[0] || '');
 }
 function cartaoRodada() {
   const e = estado, q = e.pergunta, prox = e.proxima;
@@ -211,7 +217,7 @@ function cartaoRodada() {
   if (e.fase === 'lobby') {
     return h('div', { class: 'cartao pilha' }, h('h2', { text: 'Lobby: esperando os participantes' }),
       h('p', { class: 'suave', text: e.automatico
-        ? 'O placar público mostra o código e quem já entrou. Quando todos estiverem na sala, clique em “Começar o jogo”. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa aparece por alguns segundos e a próxima pergunta começa. O top 5 aparece depois das perguntas 4, 8 e 11, e o pódio no final.'
+        ? 'O placar público mostra o código e quem já entrou. Quando todos estiverem na sala, clique em “Começar o jogo”. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa aparece por alguns segundos e a próxima pergunta começa. O top 5 aparece depois das perguntas ' + perguntasDoTop5(e.perguntas) + ', e o pódio no final.'
         : 'O placar público mostra o código e quem já entrou. Comece quando todos estiverem na sala. Com o avanço automático desligado, você inicia cada pergunta.' }),
       h('div', { class: 'fila' }, botao(e.automatico ? 'Começar o jogo' : 'Iniciar a pergunta 1', 'iniciar', 0, 'grande')), falaSugerida, previa);
   }

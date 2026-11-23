@@ -190,6 +190,12 @@ caso('ranking ao vivo do placar: top 5 com a posição anterior, os pontos da ro
   assert.deepStrictEqual(J.visaoPlacar(q1, J.calcular(q1), quiz).vivo, { depois: 0, linhas: [], saindo: [] });
   // o top 5 em tela cheia continua aparecendo só quando é a hora dele
   assert.strictEqual(J.visaoPlacar(s, J.calcular(s), quiz).ranking, undefined);
+  // cada jogador recebe no resultado o mesmo ranking ao vivo do placar (calculado uma vez só), e nada durante a pergunta
+  const ps = J.calcular(s);
+  const vj = J.visaoJogador(s, ps, s.jogadores['tok-A-000000'], quiz);
+  assert.strictEqual(vj.vivo, J.visaoPlacar(s, ps, quiz).vivo);
+  assert.ok(!JSON.stringify(vj).includes('tok-'));
+  assert.strictEqual(J.visaoJogador(q, J.calcular(q), q.jogadores['tok-A-000000'], quiz).vivo, undefined);
 });
 caso('planilhas: uma linha por resposta, e nomes nunca viram fórmula no Excel', () => {
   const s = sala({ Ana: [[0, 4000], [1, 5000]], Bia: [[1, 3000], null] });
