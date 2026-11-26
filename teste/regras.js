@@ -197,6 +197,44 @@ caso('ranking ao vivo do placar: top 5 com a posição anterior, os pontos da ro
   assert.ok(!JSON.stringify(vj).includes('tok-'));
   assert.strictEqual(J.visaoJogador(q, J.calcular(q), q.jogadores['tok-A-000000'], quiz).vivo, undefined);
 });
+caso('depois da última pergunta, ninguém vê o ranking atualizado antes de o host revelar', () => {
+  const cinco = (o) => [[0, 1000], [1, 1000], [2, 1000], [3, 1000], o];
+  const s = sala({ A: cinco([0, 1000]), B: cinco([1, 1000]), C: cinco(null) });   // resultado da pergunta 5 de 5
+  assert.ok(J.finalPendente(s));
+  const p = J.calcular(s);
+  const placar = J.visaoPlacar(s, p, quiz);
+  assert.strictEqual(placar.vivo, undefined);
+  assert.strictEqual(placar.ranking, undefined);
+  assert.ok(placar.ultima && placar.resultado && placar.resultado.correta === 0);
+  const jogador = J.visaoJogador(s, p, s.jogadores['tok-A-000000'], quiz);
+  assert.strictEqual(jogador.vivo, undefined);
+  assert.strictEqual(jogador.voce.posicao, null);
+  assert.strictEqual(jogador.voce.acima, null);
+  assert.strictEqual(jogador.voce.vantagem, null);
+  assert.strictEqual(jogador.voce.pontos, de(p, 'A').pontos);
+  assert.ok(jogador.voce.rodada.correta);
+  // o host continua vendo o ranking completo na central privada
+  assert.deepStrictEqual(J.visaoHost(s, p, quiz).jogadores.map((x) => x.nome), p.ranking.map((x) => x.nome));
+  // numa pergunta que não é a última, tudo segue como antes
+  const antes = sala({ A: [[0, 1000]], B: [[1, 1000]] });
+  assert.ok(!J.finalPendente(antes) && J.visaoPlacar(antes, J.calcular(antes), quiz).vivo);
+});
+caso('ranking final: top 5 com os prêmios em todas as telas', () => {
+  const premiado = { ...quiz, premios: [500, 400, 300, 200, 200] };
+  const nomes = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+  const s = sala(Object.fromEntries(nomes.map((n, i) => [n, [[0, 1000 + i * 1000]]])), { fase: 'podio' });
+  const p = J.calcular(s);
+  const placar = J.visaoPlacar(s, p, premiado);
+  assert.deepStrictEqual(placar.ranking.map((x) => [x.nome, x.posicao]), [['A', 1], ['B', 2], ['C', 3], ['D', 4], ['E', 5]]);
+  assert.deepStrictEqual(placar.premios, [500, 400, 300, 200, 200]);
+  assert.strictEqual(placar.podio, undefined);
+  const g = J.visaoJogador(s, p, s.jogadores['tok-G-000000'], premiado);
+  assert.strictEqual(g.voce.posicao, 7);
+  assert.strictEqual(g.ranking.length, 5);
+  assert.deepStrictEqual(J.premiosValidos(['500', -1, 'x', 200]), [500, 200]);
+  assert.deepStrictEqual(J.premiosValidos(undefined), []);
+  assert.deepStrictEqual(J.visaoPlacar(s, p, quiz).premios, []);
+});
 caso('planilhas: uma linha por resposta, e nomes nunca viram fórmula no Excel', () => {
   const s = sala({ Ana: [[0, 4000], [1, 5000]], Bia: [[1, 3000], null] });
   s.jogadores['tok-Ana-000000'].nome = '-Ana';
@@ -217,7 +255,7 @@ caso('a sala nasce no automático; top 5 depois das perguntas 4, 8 e 11 (e 4, 8 
   assert.deepStrictEqual(rodadas(13), [3, 7, 11]);
   assert.deepStrictEqual(rodadas(5), [3]);
 });
-caso('o que vem depois do resultado: top 5, próxima pergunta ou pódio', () => {
+caso('o que vem depois do resultado: top 5, próxima pergunta ou ranking final', () => {
   const s = sala({ A: [[0, 1000], [1, 1000], [2, 1000], [3, 1000]] });   // 4 de 5 perguntas jogadas
   assert.strictEqual(J.proximoPasso(s), 'ranking');
   s.top5Feito = 3;
@@ -228,6 +266,11 @@ caso('o que vem depois do resultado: top 5, próxima pergunta ou pódio', () => 
   assert.strictEqual(J.proximoPasso(s), 'podio');
   s.fase = 'pergunta';
   assert.strictEqual(J.proximoPasso(s), null);
+});
+caso('cópia tirada no resultado da última pergunta volta sem pausa, esperando a revelação', () => {
+  const s = sala({ A: [[0, 1000], [1, 1000], [2, 1000], [3, 1000], [0, 1000]] });
+  const r = J.salaDeCopia(JSON.parse(JSON.stringify(J.copiaDe(s))));
+  assert.ok(r.sala && r.sala.fase === 'resultado' && !r.sala.pausadaEm && J.finalPendente(r.sala));
 });
 caso('cópia no meio da contagem do resultado volta pausada, com o tempo que faltava', () => {
   const s = sala({ A: [[0, 1000]] });

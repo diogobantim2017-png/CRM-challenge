@@ -42,14 +42,14 @@ socket.on('estado', (e) => {
   estado = e;
   const nova = chaveDe(e);
   if (nova === chaveTela) {
-    // A tela é a mesma: atualiza só os números, sem redesenhar (o pódio não se anima de novo).
+    // A tela é a mesma: atualiza só os números, sem redesenhar (o ranking final não se anima de novo).
     if (e.fase === 'lobby') atualizarLobby(false);
     if (e.vivo) sincronizarVivo(e);
     const c = $('#conectados'); if (c) c.textContent = e.conectados;
     return;
   }
   chaveTela = nova;
-  ({ lobby: telaLobby, pergunta: telaPergunta, resultado: telaResultado, podio: telaPodio })[e.fase]();
+  ({ lobby: telaLobby, pergunta: telaPergunta, resultado: telaResultado, podio: telaFinal })[e.fase]();
 });
 socket.on('contagem', (c) => {
   const a = $('#respondidas'), b = $('#conectados');
@@ -82,7 +82,8 @@ function telaLobby() {
         h('h1', { text: 'Entre no jogo' }),
         h('p', { class: 'info' }, 'Abra ', h('b', { text: location.host + '/play' }), ' no navegador do PC e digite o código, ou clique no link do chat do Teams'),
         h('div', { class: 'codigo-sala', text: estado.codigo }),
-        h('p', { class: 'atencao', text: 'A apresentação também faz parte do desafio. Fique atento aos cases, números e capacidades da nossa Martech Release 2026.' })),
+        h('p', { class: 'atencao', text: 'Fique atento: a apresentação também faz parte do desafio.' }),
+        avisoPremios(estado.premios)),
       h('img', { class: 'astro', src: '/img/astro.webp', alt: '' })),
     h('p', { class: 'contador', id: 'contagem' }),
     h('div', { class: 'galera', id: 'galera' }));
@@ -108,7 +109,9 @@ function atualizarLobby(primeira) {
 }
 
 // Pergunta e resultado: o conteúdo à esquerda e o ranking ao vivo à direita.
-const comVivo = (principal, animar = false) => h('div', { class: 'jogo-vivo' }, principal, painelVivo(estado, { animar }));
+// No resultado da última pergunta, o ranking fica guardado até o host revelar o ranking final.
+const comVivo = (principal, animar = false) => h('div', { class: 'jogo-vivo' }, principal,
+  estado.fase === 'resultado' && estado.ultima ? painelFinalPendente(estado) : painelVivo(estado, { animar }));
 
 function telaPergunta() {
   const q = estado.pergunta;
@@ -175,11 +178,13 @@ function mostrarQuemRespondeu(mascote) {
   while (quem.children.length > 12) quem.lastElementChild.remove();
 }
 
-function telaPodio() {
-  mostrar(false, h('div', { class: 'pilha limite-podio' },
-    h('h1', { text: 'Martech Champion 2026' }),
-    blocoPodio(estado.podio, true),
-    h('div', { class: 'ranking' }, estado.ranking.slice(3).map((e) => linhaRanking(e)))));
+// Ranking final: o top 5 com os prêmios, revelado do 5º para o 1º.
+function telaFinal() {
+  const premios = estado.premios || [];
+  mostrar(false, h('div', { class: 'pilha limite-top5' },
+    h('h1', { text: `Top 5 · ${estado.titulo}` }),
+    h('p', { class: 'contador', text: premios.length ? `Os ${premios.length === 5 ? 'cinco' : premios.length} premiados de ${estado.total} participantes` : `Ranking final entre ${estado.total} participantes` }),
+    h('div', { class: 'ranking-final revela-final' }, estado.ranking.map((e) => linhaFinal(e, premios[e.posicao - 1])))));
 }
 
 /* ---------- tela cheia e computador acordado durante a sessão */

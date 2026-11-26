@@ -1,6 +1,6 @@
-# Martech Challenge 2026
+# CRM Challenge 2026
 
-Gincana ao vivo do evento de fim de ano da Prática Martech da Capgemini: 9 perguntas sobre Martech, IA e a Martech Release 2026, com ranking ao vivo e pódio.
+Gincana ao vivo do evento de fim de ano da Capgemini: 9 perguntas sobre CRM, IA e a CRM Release 2026, com ranking ao vivo e prêmios para os cinco primeiros colocados.
 Os participantes jogam no navegador do PC, o placar aparece na tela compartilhada do Teams e o host comanda tudo por uma central privada.
 
 - Não tem limite de participantes. O jogo foi testado com 150 jogadores ao mesmo tempo.
@@ -13,8 +13,8 @@ Os participantes jogam no navegador do PC, o placar aparece na tela compartilhad
 | Endereço | Quem usa | Para quê |
 | --- | --- | --- |
 | `/play` | Participantes | Entrar com nome e mascote e responder às perguntas |
-| `/scoreboard` | Todos, pela tela compartilhada | Código da sala, perguntas, porcentagens, ranking ao vivo, top 5 e pódio |
-| `/host` | Só o host, em outra janela | Criar a sala, começar o jogo, pausar se precisar, anular e baixar as planilhas |
+| `/scoreboard` | Todos, pela tela compartilhada | Código da sala, perguntas, porcentagens, ranking ao vivo e o ranking final com os cinco premiados |
+| `/host` | Só o host, em outra janela | Criar a sala, começar o jogo, pausar se precisar, anular, revelar o ranking final e baixar as planilhas |
 
 ## Como colocar no ar (uma vez só)
 
@@ -37,10 +37,13 @@ O Render dá 750 horas gratuitas por mês, somando todos os serviços gratuitos 
 1. **Dez minutos antes,** abra `/host`, entre com a senha e crie a sala com o código que está no slide (por exemplo, `SFC26`). Isso também acorda o site: no plano gratuito, ele dorme depois de 15 minutos sem acesso e leva cerca de 1 minuto para acordar.
 2. Clique em **Abrir o placar em outra janela** e deixe essa janela em tela cheia.
 3. **Na hora da gincana,** cole no chat do Teams o link direto da sala, que fica na central com o botão **Copiar**. No Teams, compartilhe só a janela do placar.
-4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 6 segundos na tela e a próxima pergunta começa. O top 5 em tela cheia aparece depois das perguntas 4 e 8, e o pódio aparece no final. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
-5. **Depois,** baixe as planilhas (Respostas, Ranking e Acertos por pergunta) e feche a sala.
+4. Quando todos estiverem na sala, clique em **Começar o jogo**. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa fica 6 segundos na tela e a próxima pergunta começa. O top 5 em tela cheia aparece depois das perguntas 4 e 8. Se precisar, use **Pausar** e **Retomar**, ou **Avançar agora** para não esperar a contagem.
+5. **Depois da última pergunta,** o jogo para: o placar mostra a resposta certa e guarda o ranking. Quando quiser, clique em **Revelar o ranking final**. O placar mostra o top 5 com os prêmios, do 5º para o 1º, e cada jogador vê a própria posição.
+6. **Depois,** baixe as planilhas (Respostas, Ranking e Acertos por pergunta) e feche a sala.
 
 **Ranking ao vivo:** assim que a primeira pergunta termina, a lateral do placar passa a mostrar os 5 primeiros, cada um com o seu mascote. Quando uma pergunta termina, eles trocam de lugar na tela, os pontos sobem e aparece quanto cada um ganhou e quem subiu ou desceu. Durante a pergunta, o mascote de quem responde aparece ao lado da contagem, e quem está no top 5 ganha um ✓ ao responder. O ranking nunca mostra quem acertou antes de a pergunta acabar. Cada jogador também vê esse ranking na própria tela, depois de cada pergunta, com a sua linha destacada. Quem está fora do top 5 aparece logo abaixo da lista, com a sua posição. Assim dá para acompanhar sem olhar a tela compartilhada.
+
+**Prêmios:** os cinco primeiros colocados são premiados. Os valores ficam no arquivo `perguntas.json`, no campo `premios` (hoje: R$ 500, R$ 400, R$ 300, R$ 200 e R$ 200). Eles aparecem no lobby, no placar e na tela de cada jogador, junto com o aviso "Os cinco primeiros colocados serão premiados".
 
 Prefere passar as perguntas à mão? Na central, clique em **Desligar e passar as perguntas à mão**. Aí cada pergunta só começa quando você clicar.
 
@@ -82,4 +85,4 @@ Os mascotes são da Salesforce. Use o site só no evento interno.
 - `jogo.js`: as regras, a pontuação, o que cada tela recebe e a cópia de segurança.
 - `public/`: as três telas.
 - `teste/regras.js` confere a pontuação e as regras com casos exatos: `node teste/regras.js`.
-- `teste/carga.js` joga duas partidas completas com jogadores simulados, uma com o host passando as perguntas e outra no avanço automático, incluindo três reinicializações do servidor: `npm run teste` (150 jogadores) ou `node teste/carga.js 300`.
+- `teste/carga.js` joga duas partidas completas com jogadores simulados, uma com o host passando as perguntas e outra no avanço automático, incluindo três reinicializações do servidor e a revelação do ranking final: `npm run teste` (150 jogadores) ou `node teste/carga.js 300`.

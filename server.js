@@ -1,5 +1,5 @@
 'use strict';
-// Martech Challenge 2026 — servidor do jogo.
+// CRM Challenge 2026 — servidor do jogo.
 // Um servidor só guarda a partida e avisa todas as máquinas ao mesmo tempo:
 //   /play        participantes
 //   /scoreboard  placar público (só mostra, não tem controle)
@@ -38,7 +38,7 @@ const io = new Server(servidor, { pingInterval: 10000, pingTimeout: 15000, maxHt
 
 const salas = new Map();      // código -> sala
 const relogios = new Map();   // código -> temporizador que encerra a pergunta
-const passos = new Map();     // código -> temporizador do avanço automático (top 5, próxima pergunta, pódio)
+const passos = new Map();     // código -> temporizador do avanço automático (top 5, próxima pergunta)
 const avisos = new Map();     // código -> envio agrupado para placar e host
 const copias = new Map();     // código -> envio agrupado da cópia de segurança
 
@@ -125,7 +125,8 @@ function encerrarPergunta(sala, rodada, motivo) {
   difundir(sala);
 }
 
-/* ---------- avanço automático: resultado -> (top 5) -> próxima pergunta ... -> pódio */
+/* ---------- avanço automático: resultado -> (top 5) -> próxima pergunta ... -> última pergunta.
+   O ranking final nunca aparece sozinho: o host revela quando quiser, com o botão “Revelar o ranking final”. */
 function cancelarPasso(sala) {
   clearTimeout(passos.get(sala.codigo));
   passos.delete(sala.codigo);
@@ -135,6 +136,7 @@ function cancelarPasso(sala) {
 function agendar(sala, ms) {
   cancelarPasso(sala);
   if (!sala.automatico || sala.fase !== 'resultado' || sala.pausadaEm) return;
+  if (J.proximoPasso(sala) === 'podio') return;   // depois da última pergunta, quem decide é o host
   const marca = Date.now() + ms, rodada = sala.rodada;
   sala.proximaEm = marca;
   passos.set(sala.codigo, setTimeout(() => {
@@ -157,7 +159,7 @@ function passo(sala) {
     agendar(sala, TOP5_MS);
   } else if (seguinte === 'podio') {
     sala.fase = 'podio';
-    J.registrar(sala, 'Pódio mostrado');
+    J.registrar(sala, 'Ranking final revelado');
   } else if (seguinte === 'pergunta') {
     ACOES.iniciar(sala, sala.rodada + 1);
   }
@@ -180,7 +182,7 @@ const ACOES = {
   iniciar(sala, valor) {
     if (!['lobby', 'resultado'].includes(sala.fase)) return 'A pergunta atual ainda está aberta.';
     const proxima = sala.rodada + 1;
-    if (proxima >= sala.fila.length) return 'Não há mais perguntas. Mostre o pódio.';
+    if (proxima >= sala.fila.length) return 'Não há mais perguntas. Revele o ranking final.';
     // O host diz qual pergunta quer iniciar: um clique repetido nunca pula uma pergunta.
     if (valor != null && valor !== proxima) return 'Essa pergunta já foi iniciada.';
     cancelarPasso(sala);
@@ -252,6 +254,7 @@ const ACOES = {
   },
   ranking(sala, valor) {
     if (sala.fase !== 'resultado') return 'O top 5 aparece depois de encerrar a pergunta.';
+    if (J.finalPendente(sala)) return 'Depois da última pergunta, use “Revelar o ranking final”.';
     sala.rankingVisivel = !!valor;
     J.registrar(sala, sala.rankingVisivel ? 'Top 5 mostrado no placar' : 'Top 5 retirado do placar');
   },
@@ -269,14 +272,17 @@ const ACOES = {
     if (valor != null && valor !== sala.reservas.length) return 'Essa pergunta reserva já foi incluída.';
     sala.fila.splice(sala.rodada + 1, 0, sala.reservas.shift());
     J.registrar(sala, `Pergunta reserva incluída como pergunta ${sala.rodada + 2}`);
+    // Incluída depois da última pergunta (o jogo estava parado esperando a revelação): o avanço automático volta a contar.
+    if (sala.fase === 'resultado' && !sala.proximaEm && !sala.pausadaEm) agendar(sala, RESULTADO_MS);
   },
+  // Revela o ranking final (o top 5 premiado). Só depois da última pergunta.
   podio(sala) {
-    if (sala.fase !== 'resultado') return 'O pódio aparece depois de encerrar a pergunta.';
+    if (!J.finalPendente(sala)) return 'O ranking final só pode ser revelado depois da última pergunta.';
     cancelarPasso(sala);
     sala.pausadaEm = null;
     sala.restante = 0;
     sala.fase = 'podio';
-    J.registrar(sala, 'Pódio mostrado');
+    J.registrar(sala, 'Ranking final revelado');
   },
   remover(sala, token) {
     const j = typeof token === 'string' && Object.hasOwn(sala.jogadores, token) ? sala.jogadores[token] : null;
@@ -514,6 +520,6 @@ process.on('SIGTERM', () => {
 });
 
 servidor.listen(PORTA, () => {
-  console.log(`Martech Challenge no ar na porta ${PORTA}`);
+  console.log(`CRM Challenge no ar na porta ${PORTA}`);
   if (!HOST_ATIVO) console.log('ATENÇÃO: a senha do host não foi configurada. Crie a variável HOST_PASSWORD (6 caracteres ou mais) para liberar a central do host.');
 });

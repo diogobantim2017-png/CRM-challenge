@@ -1,5 +1,5 @@
 'use strict';
-// Funções usadas pelas três telas do Martech Challenge.
+// Funções usadas pelas três telas do CRM Challenge.
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 
@@ -48,8 +48,9 @@ const agora = () => Date.now() + relogio.desvio;
 /* ---------- cronômetro */
 let quadro = 0, espera = 0, esperaProxima = 0;
 function pararCronometro() { cancelAnimationFrame(quadro); clearTimeout(espera); clearTimeout(esperaProxima); quadro = 0; espera = 0; esperaProxima = 0; }
-// Avanço automático: "Próxima pergunta em 7 s" (ou top 5, ou pódio), contando no relógio do servidor.
-const ROTULO_PROXIMA = { pergunta: 'Próxima pergunta em', ranking: 'Top 5 em', podio: 'Pódio em' };
+// Avanço automático: "Próxima pergunta em 7 s" (ou top 5), contando no relógio do servidor.
+// O ranking final não tem contagem: aparece quando o host revela.
+const ROTULO_PROXIMA = { pergunta: 'Próxima pergunta em', ranking: 'Top 5 em', podio: 'Ranking final em' };
 function contagemProxima(e, el, rotulos = ROTULO_PROXIMA) {
   if (!el) return;
   clearTimeout(esperaProxima);
@@ -103,11 +104,34 @@ function linhaRanking(e, eu) {
     h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
     h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }));
 }
-function blocoPodio(podio, revelar) {
-  const ordem = [[podio[1], 'p2'], [podio[0], 'p1'], [podio[2], 'p3']];
-  return h('div', { class: 'podio' + (revelar ? ' revela' : '') }, ordem.map(([e, classe]) => (e
-    ? h('div', { class: 'degrau ' + classe }, avatar(e.mascote, 'gg'), h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }), h('div', { class: 'bloco', text: e.posicao + 'º' }))
-    : h('div'))));
+/* ---------- prêmios do top 5 e ranking final */
+const reais = (n) => 'R$\u00a0' + Number(n).toLocaleString('pt-BR');   // espaço que não quebra: "R$ 200" nunca se separa
+// "R$ 500, R$ 400, R$ 300, R$ 200 e R$ 200"
+function textoPremios(premios) {
+  const l = (premios || []).map(reais);
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+}
+// Aviso do lobby: "Os cinco primeiros colocados serão premiados: R$ 500, ...".
+function avisoPremios(premios) {
+  const n = (premios || []).length;
+  if (!n) return null;
+  const quem = { 1: 'O primeiro colocado será premiado', 3: 'Os três primeiros colocados serão premiados', 5: 'Os cinco primeiros colocados serão premiados' }[n] || `Os ${n} primeiros colocados serão premiados`;
+  return h('p', { class: 'premios' }, h('b', { text: quem + ': ' }), textoPremios(premios) + '.');
+}
+// Uma linha do ranking final: posição, mascote, nome, pontos e o prêmio.
+function linhaFinal(e, premio, eu) {
+  return h('div', { class: 'linha-final' + (e.posicao === 1 ? ' campeao' : '') + (eu ? ' eu' : '') },
+    h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
+    h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }),
+    premio != null ? h('div', { class: 'premio', text: reais(premio) }) : h('div'));
+}
+// Resultado da última pergunta: no lugar do ranking ao vivo, o suspense até o host revelar o ranking final.
+function painelFinalPendente(e, rodape = '') {
+  const premios = e.premios || [];
+  return h('aside', { class: 'vivo final-pendente' },
+    h('div', { class: 'vivo-cab' }, h('h2', { text: 'Ranking final' }), h('p', { text: `O host revela o top ${premios.length || 5} em instantes` })),
+    premios.length > 0 && h('ol', { class: 'premios-lista' }, premios.map((valor, i) => h('li', {}, h('span', { class: 'premio-pos', text: (i + 1) + 'º' }), h('span', { class: 'premio-valor', text: reais(valor) })))),
+    rodape && h('p', { class: 'vivo-rodape', text: rodape }));
 }
 function ligarConexao(socket) {
   const ponto = $('#ponto'), texto = $('#conexao');

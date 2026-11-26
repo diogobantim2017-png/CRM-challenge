@@ -1,5 +1,5 @@
 'use strict';
-// Ensaio completo do Martech Challenge com jogadores simulados.
+// Ensaio completo do CRM Challenge com jogadores simulados.
 // Sobe o servidor, coloca N jogadores na sala e joga todas as perguntas conferindo: entrada e nomes,
 // pontuação, pausa, anulação, pergunta reserva, reconexão, top 5, planilhas e a recuperação da sala
 // depois de o servidor reiniciar (entre perguntas e no meio de uma pergunta).
@@ -211,9 +211,15 @@ class Jogador {
     }
     const ordem = painel.jogadores;
     conferir(ordem.every((x, i) => i === 0 || ordem[i - 1].pontos > x.pontos || (ordem[i - 1].pontos === x.pontos && ordem[i - 1].acertos >= x.acertos)), 'ranking em ordem');
+    conferir(publico.resultado.distribuicao.reduce((s, n) => s + n, 0) === enviados.filter((e) => e[1] != null).length, 'distribuição das respostas no placar');
+    if (painel.ultima) {
+      // Última pergunta: o ranking fica guardado até o host revelar. Só a central do host vê a ordem.
+      conferir(publico.vivo === undefined && !publico.ranking, 'na última pergunta, o placar não mostra o ranking atualizado');
+      conferir(emJogo().every((j) => j.estado.vivo === undefined && j.estado.voce.posicao === null && j.estado.voce.acima === null), 'na última pergunta, ninguém vê a própria posição antes da revelação');
+      return;
+    }
     const lider = emJogo().find((j) => j.estado.voce.posicao === 1), vice = emJogo().find((j) => j.estado.voce.posicao === 2);
     if (lider && vice) conferir(vice.estado.voce.acima.diferenca === lider.pontos - vice.pontos && lider.estado.voce.vantagem === lider.pontos - vice.pontos, 'distância até o próximo colocado');
-    conferir(publico.resultado.distribuicao.reduce((s, n) => s + n, 0) === enviados.filter((e) => e[1] != null).length, 'distribuição das respostas no placar');
     conferirVivo(r, false);
   }
   const emResultado = (r) => esperar(() => todosEm('resultado', r) && painel.fase === 'resultado' && publico.fase === 'resultado' && publico.rodada === r, `resultado ${r + 1} em todas as máquinas`, 40000);
@@ -288,6 +294,7 @@ class Jogador {
     conferir(fechou.ok || fechou.erro === 'Não há pergunta aberta.', 'encerrar pelo host');
     await emResultado(r);
     conferirRodada(q, enviados, r);
+    if (r === 3) conferir((await acao('podio')).erro, 'o ranking final não pode ser revelado antes da última pergunta');
 
     if (r === 2) {
       etapa('  dez pessoas caem e voltam');
@@ -358,17 +365,22 @@ class Jogador {
     }
   }
 
-  etapa('Pódio e planilhas');
+  etapa('Ranking final e planilhas');
   conferir(painel.ultima && painel.pergunta.multiplicador === 2, 'a última pergunta foi a final, valendo o dobro');
   conferir((await acao('iniciar', total())).erro, 'não há pergunta depois da última');
-  conferir((await acao('podio')).ok, 'mostrar o pódio');
-  await esperar(() => publico.fase === 'podio' && emJogo().every((j) => j.estado.fase === 'podio'), 'pódio em todas as máquinas');
+  conferir((await acao('ranking', true)).erro, 'depois da última pergunta, o top 5 só sai pela revelação do ranking final');
+  conferir((await acao('podio')).ok, 'revelar o ranking final');
+  await esperar(() => publico.fase === 'podio' && emJogo().every((j) => j.estado.fase === 'podio'), 'ranking final em todas as máquinas');
   const ordenado = [...emJogo()].sort((a, b) => b.pontos - a.pontos);
-  conferir(publico.podio.length === 3 && publico.podio[0].pontos === ordenado[0].pontos && publico.podio[2].pontos === ordenado[2].pontos, 'pódio com os três maiores placares');
+  conferir(publico.ranking.length === 5 && publico.ranking[0].pontos === ordenado[0].pontos && publico.ranking[4].pontos === ordenado[4].pontos, 'ranking final com os cinco maiores placares');
+  const PREMIOS = JSON.stringify([500, 400, 300, 200, 200]);
+  conferir(JSON.stringify(publico.premios) === PREMIOS && emJogo().every((j) => JSON.stringify(j.estado.premios) === PREMIOS && j.estado.ranking.length === 5), 'prêmios do top 5 no placar e em todas as telas');
+  conferir(emJogo().every((j) => Number.isInteger(j.estado.voce.posicao) && j.estado.voce.posicao >= 1), 'na revelação, cada jogador recebe a sua posição final');
+  conferir(publico.podio === undefined, 'o placar não usa mais o pódio de três');
   conferir(emJogo().every((j) => j.estado.voce.validas === NQ + 1), `acertos contados sobre ${NQ + 1} perguntas válidas`);
   const planilha = async (tipo) => (await pedir(host, 'host:exportar', { codigo, tipo })).csv.split('\r\n');
   const ranking = await planilha('ranking'), respostas = await planilha('respostas'), porPergunta = await planilha('perguntas');
-  conferir(ranking.length === emJogo().length + 1 && ranking[1].includes(`"${publico.podio[0].nome}"`), 'planilha do ranking');
+  conferir(ranking.length === emJogo().length + 1 && ranking[1].includes(`"${publico.ranking[0].nome}"`), 'planilha do ranking');
   conferir(respostas.length === emJogo().length * (NQ + 1) + 1, 'planilha de respostas: uma linha por jogador e pergunta');
   conferir(porPergunta.length === NQ + 2, 'planilha de acertos por pergunta');
 
@@ -378,7 +390,7 @@ class Jogador {
   for (const j of emJogo()) { j.pontos = 0; j.seq = 0; }
 
   /* ---------- avanço automático */
-  etapa('Avanço automático: o host só começa e o jogo segue sozinho até o pódio');
+  etapa('Avanço automático: o host só começa, o jogo segue sozinho e o host revela o ranking final');
   conferir((await acao('automatico', true)).ok, 'ligar o avanço automático');
   await esperar(() => painel.automatico && publico.automatico && emJogo().every((j) => j.estado.automatico), 'avanço automático ligado em todas as telas');
   conferir((await acao('iniciar', 0)).ok, 'o host começa o jogo');
@@ -397,7 +409,8 @@ class Jogador {
     conferirRodada(qa, env, r);
     const esperado = r === nAuto - 1 ? 'podio' : deRanking(r, nAuto) ? 'ranking' : 'pergunta';
     conferir(publico.proximoPasso === esperado && emJogo().every((j) => j.estado.proximoPasso === esperado), `depois da pergunta ${r + 1} vem: ${esperado} (veio ${publico.proximoPasso})`);
-    conferir(publico.proximaEm > Date.now() && Math.abs(publico.proximaEm - painel.proximaEm) < 5 && publico.proximaEm - Date.now() <= RESULTADO_MS, 'contagem para a próxima etapa igual no placar e no host');
+    if (r === nAuto - 1) conferir(!publico.proximaEm && !painel.proximaEm, 'depois da última pergunta não há contagem: o jogo espera o host');
+    else conferir(publico.proximaEm > Date.now() && Math.abs(publico.proximaEm - painel.proximaEm) < 5 && publico.proximaEm - Date.now() <= RESULTADO_MS, 'contagem para a próxima etapa igual no placar e no host');
 
     if (r === 5) {
       etapa('  pausa na tela de resultado');
@@ -444,11 +457,16 @@ class Jogador {
       conferir(publico.proximaEm - Date.now() <= TOP5_MS, 'contagem do top 5');
     }
   }
-  await esperar(() => publico.fase === 'podio' && emJogo().every((j) => j.estado.fase === 'podio') && painel.fase === 'podio', 'o pódio apareceu sozinho', RESULTADO_MS + 3000);
+  etapa('  depois da última pergunta, o jogo espera o host revelar o ranking final');
+  await dormir(RESULTADO_MS + 1500);
+  conferir(publico.fase === 'resultado' && painel.fase === 'resultado' && emJogo().every((j) => j.estado.fase === 'resultado'), 'o ranking final não aparece sozinho');
+  conferir(publico.vivo === undefined && emJogo().every((j) => j.estado.vivo === undefined && j.estado.voce.posicao === null), 'até a revelação, ninguém vê o ranking atualizado');
+  conferir((await acao('podio')).ok, 'o host revela o ranking final'); comandosDoHost.push('podio');
+  await esperar(() => publico.fase === 'podio' && emJogo().every((j) => j.estado.fase === 'podio') && painel.fase === 'podio', 'ranking final em todas as telas');
   const ordemAuto = [...emJogo()].sort((a, b) => b.pontos - a.pontos);
-  conferir(publico.podio[0].pontos === ordemAuto[0].pontos, 'pódio do jogo automático com o maior placar');
-  conferir(!comandosDoHost.some((c) => c === 'iniciar' || c === 'podio' || c === 'ranking'), `o host não precisou iniciar perguntas, mostrar o top 5 nem o pódio (comandos: ${comandosDoHost.join(', ') || 'nenhum'})`);
-  conferir(painel.registro.some((x) => /Top 5 mostrado no placar depois da pergunta 4/.test(x.texto)) && painel.registro.some((x) => /Pódio mostrado/.test(x.texto)), 'registro das etapas automáticas');
+  conferir(publico.ranking.length === 5 && publico.ranking[0].pontos === ordemAuto[0].pontos && publico.ranking[4].pontos === ordemAuto[4].pontos, 'ranking final do jogo automático com os cinco maiores placares');
+  conferir(!comandosDoHost.some((c) => c === 'iniciar' || c === 'ranking') && comandosDoHost.filter((c) => c === 'podio').length === 1, `o host não precisou iniciar perguntas nem mostrar o top 5, só revelar o ranking final (comandos: ${comandosDoHost.join(', ') || 'nenhum'})`);
+  conferir(painel.registro.some((x) => /Top 5 mostrado no placar depois da pergunta 4/.test(x.texto)) && painel.registro.some((x) => /Ranking final revelado/.test(x.texto)), 'registro das etapas automáticas');
 
   conferir(contagens > 0 && contagensErradas === 0, `o placar recebe o nome e o mascote de quem respondeu, nunca a resposta (${contagens} avisos)`);
 

@@ -4,7 +4,7 @@
 const app = $('#app');
 const socket = io({ reconnectionDelay: 800, reconnectionDelayMax: 4000 });
 const GUARDA = 'sfc-jogador';
-const REGRAS = ['Responda antes do tempo acabar.', 'Acertar vale 1.000 pontos.', 'Quanto mais rápido, maior o bônus.', 'A pergunta final vale o dobro.', 'O top 3 aparece no pódio.', 'Vale o que você viu nos slides de hoje.'];
+const REGRAS = ['Responda antes do tempo acabar.', 'Acertar vale 1.000 pontos.', 'Quanto mais rápido, maior o bônus.', 'A pergunta final vale o dobro.', 'Os cinco primeiros colocados serão premiados.', 'Vale o que você viu nos slides de hoje.'];
 
 let codigo = limparCodigo(new URLSearchParams(location.search).get('sala'));
 let sessao = lerSessao();
@@ -107,9 +107,9 @@ function telaCodigo(aviso) {
   campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') continuar(); });
   mostrar(true, h('div', { class: 'entrada entra' },
     h('div', { class: 'pilha' },
-      h('h1', { text: 'Martech Challenge 2026' }),
-      h('p', { class: 'lead', text: 'Pessoas, dados, criatividade, plataformas e IA' }),
-      h('p', { class: 'chamada', text: 'Quanto você acompanhou da nossa Martech Release 2026?' }),
+      h('h1', { text: 'CRM Challenge 2026' }),
+      h('p', { class: 'lead', text: 'Tecnologia, dados, estratégia e experiência' }),
+      h('p', { class: 'chamada', text: 'Quanto você acompanhou da nossa CRM Release 2026?' }),
       h('div', { class: 'cartao pilha' },
         h('div', { class: 'campo' }, h('label', { for: 'codigo', text: 'Código da sala' }), campo),
         erro,
@@ -176,7 +176,8 @@ function telaLobby() {
       h('div', { class: 'fila' }, avatar(v.mascote, 'g'), h('div', { class: 'pilha justa' },
         h('h1', { text: `Você entrou, ${v.nome}` }),
         h('p', { class: 'suave' }, 'Sala ', h('b', { text: estado.codigo }), '. Aguarde o host começar.'))),
-      h('p', { class: 'atencao', text: 'A apresentação também faz parte do desafio. Fique atento aos cases, números e capacidades da nossa Martech Release 2026.' }),
+      h('p', { class: 'atencao', text: 'Fique atento: a apresentação também faz parte do desafio.' }),
+      avisoPremios(estado.premios),
       h('p', {}, 'Participantes na sala: ', h('b', { id: 'total', text: estado.total })),
       h('div', { class: 'fila' }, h('button', { class: 'botao secundario pequeno', type: 'button', text: 'Trocar nome ou mascote', onclick: trocar }))),
     h('div', { class: 'cartao pilha' }, h('h2', { text: 'Como funciona' }), h('ul', { class: 'regras' }, REGRAS.map((r) => h('li', { text: r }))))));
@@ -263,6 +264,7 @@ function telaResultado() {
   // alinhadas. No celular, o ranking vem logo abaixo.
   const voce = { nome: v.nome, mascote: v.mascote, pontos: v.pontos, posicao: v.posicao, ganhou: r.pontos };
   const animar = animarVivoAgora(estado);
+  const pendente = estado.ultima;   // última pergunta: a posição final só aparece quando o host revelar
   mostrar(false, h('div', { class: 'resultado-vivo entra' },
     h('div', { class: 'rv-coluna' },
       h('div', { class: 'cartao rv-veredito' },
@@ -277,24 +279,32 @@ function telaResultado() {
         res.explicacao && h('p', { class: 'suave', text: res.explicacao })),
       h('div', { class: 'pontos rv-totais' },
         h('div', {}, h('b', { text: fmt(v.pontos) }), 'seu total de pontos'),
-        h('div', {}, h('b', { text: v.posicao + 'º' }), `sua posição entre ${estado.total}`),
+        pendente ? h('div', {}, h('b', { text: '?' }), 'posição revelada no placar') : h('div', {}, h('b', { text: v.posicao + 'º' }), `sua posição entre ${estado.total}`),
         h('div', {}, h('b', { text: v.acertos }), v.acertos === 1 ? 'acerto até aqui' : 'acertos até aqui'))),
-    painelVivo(estado, { animar, voce, rodape: distancia }),
-    h('p', { class: 'suave proxima area-proxima', id: 'proxima', 'aria-live': 'polite', text: estado.ultima ? 'Aguarde o pódio.' : 'Aguarde a próxima pergunta.' })));
+    pendente ? painelFinalPendente(estado, 'A revelação é no placar da apresentação.') : painelVivo(estado, { animar, voce, rodape: distancia }),
+    h('p', { class: 'suave proxima area-proxima', id: 'proxima', 'aria-live': 'polite', text: pendente ? 'Aguarde a revelação do ranking final.' : 'Aguarde a próxima pergunta.' })));
   iniciarVivo();
   contagemProxima(estado, $('#proxima'));
 }
 
+// Ranking final: a posição da pessoa, o prêmio (se ela estiver no top 5) e o top 5 com os prêmios.
 function telaFinal() {
   personagem(null);
-  const v = estado.voce;
-  const titulo = v.posicao === 1 ? 'Você é o Martech Champion 2026!' : v.posicao <= 3 ? `Você subiu ao pódio: ${v.posicao}º lugar` : `Você ficou em ${v.posicao}º lugar`;
+  const v = estado.voce, premios = estado.premios || [];
+  const premiados = premios.length || 5;
+  const premio = premios[v.posicao - 1];
+  const titulo = v.posicao === 1 ? `Você é o campeão do ${estado.titulo}!` : v.posicao <= premiados ? `Você está no top ${premiados} premiado: ${v.posicao}º lugar` : `Você ficou em ${v.posicao}º lugar`;
+  const noTop = estado.ranking.some((e) => e.posicao === v.posicao);
   mostrar(false, h('div', { class: 'pilha entra' },
     h('h1', { text: titulo }),
+    premio != null && h('p', { class: 'premio-voce' }, 'Seu prêmio: ', h('b', { text: reais(premio) })),
     h('div', { class: 'pontos' },
       h('div', {}, h('b', { text: fmt(v.pontos) }), 'pontos'),
       h('div', {}, h('b', { text: `${v.acertos} de ${v.validas}` }), 'acertos'),
       h('div', {}, h('b', { text: estado.total }), 'participantes')),
-    h('h2', { text: 'Pódio' }), blocoPodio(estado.podio, false),
-    h('div', { class: 'ranking' }, estado.ranking.slice(3).map((e) => linhaRanking(e, e.posicao === v.posicao)))));
+    h('h2', { text: `Top 5 · ${estado.titulo}` }),
+    h('div', { class: 'ranking-final' },
+      estado.ranking.map((e) => linhaFinal(e, premios[e.posicao - 1], e.posicao === v.posicao)),
+      !noTop && h('div', { class: 'separador', 'aria-hidden': 'true', text: '···' }),
+      !noTop && linhaFinal({ nome: v.nome, mascote: v.mascote, pontos: v.pontos, posicao: v.posicao }, null, true))));
 }

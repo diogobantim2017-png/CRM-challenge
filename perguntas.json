@@ -1,6 +1,7 @@
 {
-  "titulo": "Martech Challenge 2026",
-  "subtitulo": "Quanto você acompanhou da nossa Martech Release 2026?",
+  "titulo": "CRM Challenge 2026",
+  "subtitulo": "Quanto você acompanhou da nossa CRM Release 2026?",
+  "premios": [500, 400, 300, 200, 200],
   "perguntas": [
     {
       "nivel": "Fácil", "tempo": 10,
@@ -60,10 +61,10 @@
     },
     {
       "nivel": "Final", "tempo": 18, "multiplicador": 2, "final": true,
-      "texto": "Qual combinação representa melhor a Martech Practice 2027?",
-      "opcoes": ["Uma única plataforma para Marketing, Vendas, Atendimento e Dados", "Connected + Intelligent + Agentic, apoiada por pessoas, dados, criatividade, plataformas e IA", "Mais ferramentas e mais PoCs de IA, cada frente operando separada", "Foco só em CRM, com a IA como um projeto paralelo"],
+      "texto": "Qual combinação representa melhor o CRM 2027?",
+      "opcoes": ["Uma única plataforma para Marketing, Vendas, Atendimento e Dados", "Connected + Intelligent + Experience-led, conectando tecnologia, dados, estratégia e experiência", "Mais ferramentas e mais PoCs de IA, cada frente operando separada", "Foco só em tecnologia, com estratégia e experiência como projetos à parte"],
       "correta": "B",
-      "explicacao": "Connected + Intelligent + Agentic: a Martech Practice 2027, apoiada por pessoas, dados, criatividade, plataformas e IA."
+      "explicacao": "Connected + Intelligent + Experience-led: o CRM 2027 conecta tecnologia, dados, estratégia e experiência."
     }
   ],
   "reservas": [

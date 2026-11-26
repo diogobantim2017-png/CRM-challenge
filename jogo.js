@@ -1,5 +1,5 @@
 'use strict';
-// Regras do Martech Challenge: nomes, pontuação, ranking, o que cada tela pode ver,
+// Regras do CRM Challenge: nomes, pontuação, ranking, prêmios do top 5, o que cada tela pode ver,
 // a cópia de segurança da sala e as planilhas de resultado.
 
 const MASCOTES = ['astro', 'einstein', 'codey', 'appy', 'cloudy', 'max', 'ruth', 'zig', 'brandy', 'koa', 'flo'];
@@ -54,11 +54,18 @@ function perguntasValidas(lista) {
   return saida;
 }
 
+// Prêmios do ranking final, em reais, do 1º lugar para baixo (perguntas.json, campo "premios").
+function premiosValidos(lista) {
+  if (!Array.isArray(lista)) return [];
+  return lista.slice(0, 10).map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+}
+
 function novaSala(quiz, codigo) {
   return {
     codigo, criada: Date.now(), aberta: true,
     fase: 'lobby', rodada: -1, inicio: 0, fim: 0, pausadaEm: null, rankingVisivel: false,
-    // Avanço automático: depois que o host começa, o jogo segue sozinho até o pódio.
+    // Avanço automático: depois que o host começa, o jogo segue sozinho até a última pergunta.
+    // O ranking final só aparece quando o host clica em "Revelar o ranking final".
     automatico: true, proximaEm: 0, restante: 0, top5Feito: -1,
     fila: perguntasValidas(quiz.perguntas), reservas: perguntasValidas(quiz.reservas || []),
     respostas: [], anuladas: [], jogadores: {}, registro: [],
@@ -68,7 +75,7 @@ function novaSala(quiz, codigo) {
 // No avanço automático, o top 5 aparece a cada 4 perguntas e antes da pergunta final
 // (com 12 perguntas: depois da 4, da 8 e da 11).
 const rodadaDeRanking = (rodada, total) => rodada >= 0 && rodada < total - 1 && ((rodada + 1) % 4 === 0 || rodada === total - 2);
-// O que vem depois da tela de resultado: o top 5, a próxima pergunta ou o pódio.
+// O que vem depois da tela de resultado: o top 5, a próxima pergunta ou o ranking final ("podio").
 function proximoPasso(sala) {
   if (sala.fase !== 'resultado') return null;
   if (sala.rodada >= sala.fila.length - 1) return 'podio';
@@ -128,11 +135,14 @@ const linha = (e) => ({ nome: e.nome, mascote: e.mascote, pontos: e.pontos, acer
 const conectados = (sala) => Object.values(sala.jogadores).filter((j) => j.conectado).length;
 const respondidas = (sala) => Object.keys(sala.respostas[sala.rodada] || {}).length;
 const validas = (sala) => sala.fila.slice(0, sala.rodada + 1).filter((_, i) => !sala.anuladas[i]).length;
+// Resultado da última pergunta, antes de o host revelar o ranking final: ninguém vê o ranking atualizado,
+// para a revelação ser surpresa. O host vê tudo na central privada.
+const finalPendente = (sala) => sala.fase === 'resultado' && sala.rodada === sala.fila.length - 1;
 
 function base(sala, quiz) {
   return {
     codigo: sala.codigo, fase: sala.fase, aberta: sala.aberta, agora: Date.now(),
-    titulo: quiz.titulo, subtitulo: quiz.subtitulo,
+    titulo: quiz.titulo, subtitulo: quiz.subtitulo, premios: premiosValidos(quiz.premios),
     total: Object.keys(sala.jogadores).length, conectados: conectados(sala),
     rodada: sala.rodada, perguntas: sala.fila.length, rankingVisivel: sala.rankingVisivel,
     pausada: !!sala.pausadaEm, ultima: sala.rodada === sala.fila.length - 1,
@@ -185,10 +195,11 @@ function visaoPlacar(sala, p, quiz) {
   if (sala.fase === 'lobby') v.jogadores = Object.values(sala.jogadores).slice(-80).map((j) => ({ nome: j.nome, mascote: j.mascote }));
   if (sala.fase === 'pergunta') { v.pergunta = perguntaPublica(sala); v.respondidas = respondidas(sala); v.vivo = rankingVivo(sala, p); }
   if (sala.fase === 'resultado') {
-    v.pergunta = perguntaPublica(sala); v.resultado = resumoRodada(sala); v.vivo = rankingVivo(sala, p);
+    v.pergunta = perguntaPublica(sala); v.resultado = resumoRodada(sala);
+    if (!finalPendente(sala)) v.vivo = rankingVivo(sala, p);
     if (sala.rankingVisivel) v.ranking = p.ranking.slice(0, 5).map(linha);
   }
-  if (sala.fase === 'podio') { v.podio = p.ranking.slice(0, 3).map(linha); v.ranking = p.ranking.slice(0, 5).map(linha); }
+  if (sala.fase === 'podio') v.ranking = p.ranking.slice(0, 5).map(linha);   // ranking final: o top 5 premiado
   return v;
 }
 
@@ -212,11 +223,16 @@ function visaoJogador(sala, p, j, quiz) {
     v.pergunta = perguntaPublica(sala);
     v.resultado = { correta: r.correta, explicacao: r.explicacao, anulada: r.anulada };
     v.voce.rodada = e.hist[sala.rodada];
-    v.vivo = rankingVivo(sala, p);   // cada jogador acompanha o ranking ao vivo na própria tela
+    if (finalPendente(sala)) {
+      // Antes da revelação, a pessoa vê os próprios pontos, mas não a posição final.
+      v.voce.posicao = null; v.voce.acima = null; v.voce.vantagem = null;
+    } else {
+      v.vivo = rankingVivo(sala, p);   // cada jogador acompanha o ranking ao vivo na própria tela
+    }
     if (sala.rankingVisivel) v.ranking = p.ranking.slice(0, 5).map(linha);
   }
   if (sala.fase === 'podio') {
-    v.podio = p.ranking.slice(0, 3).map(linha); v.ranking = p.ranking.slice(0, 5).map(linha);
+    v.ranking = p.ranking.slice(0, 5).map(linha);
     v.voce.validas = validas(sala);
   }
   return v;
@@ -296,8 +312,9 @@ function salaDeCopia(c) {
     // Uma pergunta que estava no ar volta pausada, com o tempo que restava na hora da cópia.
     if (!(sala.fim > sala.inicio)) return invalida;
     if (!sala.pausadaEm) sala.pausadaEm = Number.isFinite(c.salvaEm) ? Math.min(c.salvaEm, sala.fim) : sala.fim;
-  } else if (sala.fase === 'resultado' && sala.automatico) {
+  } else if (sala.fase === 'resultado' && sala.automatico && sala.rodada < fila.length - 1) {
     // No avanço automático, a contagem para a próxima etapa também volta pausada: o host retoma quando todos voltarem.
+    // (Depois da última pergunta não há contagem: o ranking final espera o host.)
     const proxima = Number(c.proximaEm), salva = Number(c.salvaEm);
     const falta = proxima > 0 && Number.isFinite(salva) ? proxima - salva : Number(c.restante) || 0;
     sala.pausadaEm = Date.now();
@@ -336,11 +353,11 @@ function csv(sala, tipo) {
       });
     }
   }
-  return { nome: `martech-challenge-${sala.codigo}-${tipo}.csv`, csv: '﻿' + linhas.map((l) => l.map(cel).join(';')).join('\r\n') };
+  return { nome: `crm-challenge-${sala.codigo}-${tipo}.csv`, csv: '﻿' + linhas.map((l) => l.map(cel).join(';')).join('\r\n') };
 }
 
 module.exports = {
   MASCOTES, VALIDADE_MS, PONTOS_BASE, BONUS_VELOCIDADE, BONUS_SEQUENCIA, SEQUENCIA_MINIMA,
-  normalizar, validarNome, perguntasValidas, novaSala, rodadaDeRanking, proximoPasso, registrar, calcular, rankingVivo, TOP_VIVO,
+  normalizar, validarNome, perguntasValidas, premiosValidos, novaSala, rodadaDeRanking, proximoPasso, finalPendente, registrar, calcular, rankingVivo, TOP_VIVO,
   conectados, respondidas, visaoPlacar, visaoJogador, visaoHost, copiaDe, salaDeCopia, csv,
 };

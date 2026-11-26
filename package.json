@@ -2,7 +2,7 @@
   "name": "salesforce-challenge",
   "version": "1.0.0",
   "private": true,
-  "description": "Martech Challenge 2026: quiz ao vivo com placar em tempo real",
+  "description": "CRM Challenge 2026: quiz ao vivo com placar em tempo real",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
