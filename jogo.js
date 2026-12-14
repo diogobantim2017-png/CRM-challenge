@@ -54,10 +54,14 @@ function perguntasValidas(lista) {
   return saida;
 }
 
-// Prêmios do ranking final, em reais, do 1º lugar para baixo (perguntas.json, campo "premios").
-function premiosValidos(lista) {
-  if (!Array.isArray(lista)) return [];
-  return lista.slice(0, 10).map(Number).filter((n) => Number.isFinite(n) && n >= 0);
+// Prêmios do ranking final (perguntas.json, campo "premios"): quantos primeiros colocados ganham prêmio.
+// Sem valores nas telas. Aceita um número (5) ou, como antes, uma lista (conta só quantos itens válidos tem).
+// Devolve as posições premiadas: 5 -> [1, 2, 3, 4, 5].
+function premiosValidos(premios) {
+  const n = Array.isArray(premios)
+    ? premios.slice(0, 10).map(Number).filter((v) => Number.isFinite(v) && v >= 0).length
+    : (Number.isInteger(Number(premios)) && premios !== null && premios !== '' ? Math.max(0, Math.min(10, Number(premios))) : 0);
+  return Array.from({ length: n }, (_, i) => i + 1);
 }
 
 function novaSala(quiz, codigo) {

@@ -1,7 +1,7 @@
 {
   "titulo": "CRM Challenge 2026",
   "subtitulo": "Quanto você acompanhou da nossa CRM Release 2026?",
-  "premios": [500, 400, 300, 200, 200],
+  "premios": 5,
   "perguntas": [
     {
       "nivel": "Fácil", "tempo": 10,
@@ -33,10 +33,31 @@
     },
     {
       "nivel": "Difícil", "tempo": 15,
+      "texto": "Por que a governança de dados é crítica para o uso de IA e agentes?",
+      "opcoes": ["Agentes precisam de dados confiáveis, com permissões e regras", "Ela aumenta sozinha o volume de dados disponíveis", "Ela elimina a necessidade de supervisão humana", "Ela substitui as integrações entre os sistemas"],
+      "correta": "A",
+      "explicacao": "Agentes só agem com segurança quando têm dados confiáveis, permissões e regras."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "O que são dados zero-party (zero-party data)?",
+      "opcoes": ["Dados comprados de outras empresas", "Dados de cookies de sites de terceiros", "Dados de mercado, sem identificar ninguém", "Dados que o próprio cliente decide compartilhar"],
+      "correta": "D",
+      "explicacao": "Zero-party data são os dados que o cliente entrega de forma intencional à marca, como preferências, interesses e intenções de compra."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
       "texto": "Qual parceiro complementa o ecossistema principalmente em Contact Center e atendimento omnichannel?",
       "opcoes": ["Adobe", "Microsoft", "Genesys", "SAP"],
       "correta": "C",
       "explicacao": "A Genesys fica na camada de Contact Center: autoatendimento, roteamento inteligente e atendimento omnichannel."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual cenário mostra “ativação de dados”, e não apenas armazenamento?",
+      "opcoes": ["Guardar o histórico de compras em um repositório", "Exportar uma planilha mensal com a base de clientes", "Criar uma cópia de segurança dos dados do CRM", "Usar o comportamento recente para disparar uma jornada relevante"],
+      "correta": "D",
+      "explicacao": "Ativar dados é usar o que o cliente acabou de fazer para disparar uma ação relevante."
     },
     {
       "nivel": "Muito difícil", "tempo": 20,
@@ -51,6 +72,13 @@
       "opcoes": ["Processo sem dono, com regras instáveis e dados incompletos", "Processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível", "Decisão de alto impacto sem revisão", "Atividade rara, sem padrão conhecido"],
       "correta": "B",
       "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Em CRM, o que é next best action?",
+      "opcoes": ["A melhor oferta ou ação para cada cliente, com base em dados", "A próxima tarefa na agenda do vendedor, por data", "O próximo e-mail de uma régua fixa, igual para todos", "A próxima etapa do funil, definida pelo gestor"],
+      "correta": "A",
+      "explicacao": "Next best action usa dados, regras e IA para recomendar a melhor próxima oferta ou interação para cada cliente."
     },
     {
       "nivel": "Atenção", "tempo": 12,

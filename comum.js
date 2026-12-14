@@ -1,5 +1,5 @@
 'use strict';
-// Funções usadas pelas três telas do Martech Challenge.
+// Funções usadas pelas três telas do CRM Challenge.
 
 const $ = (s, raiz = document) => raiz.querySelector(s);
 
@@ -19,7 +19,7 @@ function h(tag, attrs, ...filhos) {
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const LETRAS = ['A', 'B', 'C', 'D'];
-const MASCOTES = [['astro', 'Astro'], ['einstein', 'Einstein'], ['codey', 'Codey'], ['appy', 'Appy'], ['cloudy', 'Cloudy'], ['max', 'Max'], ['ruth', 'Ruth'], ['zig', 'Zig'], ['brandy', 'Brandy'], ['koa', 'Koa'], ['flo', 'Flo'], ['saasy', 'SaaSy']];
+const MASCOTES = [['astro', 'Astro'], ['einstein', 'Einstein'], ['codey', 'Codey'], ['appy', 'Appy'], ['cloudy', 'Cloudy'], ['max', 'Max'], ['ruth', 'Ruth'], ['zig', 'Zig'], ['brandy', 'Brandy'], ['koa', 'Koa'], ['flo', 'Flo']];
 const mascoteValido = (id) => (MASCOTES.some(([m]) => m === id) ? id : 'astro');
 const avatar = (id, classe = '') => h('img', { class: ('avatar ' + classe).trim(), src: `/img/mascotes/${mascoteValido(id)}.webp`, alt: '', width: '256', height: '256' });
 const limparCodigo = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
@@ -48,8 +48,9 @@ const agora = () => Date.now() + relogio.desvio;
 /* ---------- cronômetro */
 let quadro = 0, espera = 0, esperaProxima = 0;
 function pararCronometro() { cancelAnimationFrame(quadro); clearTimeout(espera); clearTimeout(esperaProxima); quadro = 0; espera = 0; esperaProxima = 0; }
-// Avanço automático: "Próxima pergunta em 7 s" (ou top 5, ou pódio), contando no relógio do servidor.
-const ROTULO_PROXIMA = { pergunta: 'Próxima pergunta em', ranking: 'Top 5 em', podio: 'Pódio em' };
+// Avanço automático: "Próxima pergunta em 7 s" (ou top 5), contando no relógio do servidor.
+// O ranking final não tem contagem: aparece quando o host revela.
+const ROTULO_PROXIMA = { pergunta: 'Próxima pergunta em', ranking: 'Top 5 em', podio: 'Ranking final em' };
 function contagemProxima(e, el, rotulos = ROTULO_PROXIMA) {
   if (!el) return;
   clearTimeout(esperaProxima);
@@ -103,11 +104,27 @@ function linhaRanking(e, eu) {
     h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
     h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }));
 }
-function blocoPodio(podio, revelar) {
-  const ordem = [[podio[1], 'p2'], [podio[0], 'p1'], [podio[2], 'p3']];
-  return h('div', { class: 'podio' + (revelar ? ' revela' : '') }, ordem.map(([e, classe]) => (e
-    ? h('div', { class: 'degrau ' + classe }, avatar(e.mascote, 'gg'), h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }), h('div', { class: 'bloco', text: e.posicao + 'º' }))
-    : h('div'))));
+/* ---------- prêmios do top 5 e ranking final (sem valores: só quem vai receber prêmio) */
+// Aviso do lobby: "Os cinco primeiros colocados vão receber um prêmio."
+function avisoPremios(premios) {
+  const n = (premios || []).length;
+  if (!n) return null;
+  const quem = { 1: 'O primeiro colocado vai', 3: 'Os três primeiros colocados vão', 5: 'Os cinco primeiros colocados vão' }[n] || `Os ${n} primeiros colocados vão`;
+  return h('p', { class: 'premios' }, h('b', { text: quem + ' receber um prêmio.' }));
+}
+// Uma linha do ranking final: posição, mascote, nome e pontos.
+function linhaFinal(e, eu) {
+  return h('div', { class: 'linha-final' + (e.posicao === 1 ? ' campeao' : '') + (eu ? ' eu' : '') },
+    h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
+    h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }), h('div'));
+}
+// Resultado da última pergunta: no lugar do ranking ao vivo, o suspense até o host revelar o ranking final.
+function painelFinalPendente(e, rodape = '') {
+  const premios = e.premios || [];
+  return h('aside', { class: 'vivo final-pendente' },
+    h('div', { class: 'vivo-cab' }, h('h2', { text: 'Ranking final' }), h('p', { text: `O host revela o top ${premios.length || 5} em instantes` })),
+    avisoPremios(premios),
+    rodape && h('p', { class: 'vivo-rodape', text: rodape }));
 }
 function ligarConexao(socket) {
   const ponto = $('#ponto'), texto = $('#conexao');

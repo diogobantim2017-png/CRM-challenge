@@ -193,11 +193,11 @@ function linkCopia(rotulo, url) {
 }
 // Frases prontas do guia, na hora em que cada uma faz sentido.
 function fala(e) {
-  if (e.fase === 'lobby') return '“Todo mundo entrou? Vamos começar com duas perguntas para aquecer.”';
+  if (e.fase === 'lobby') return '“Todo mundo entrou? Os cinco primeiros colocados serão premiados. Vamos começar com duas perguntas para aquecer.”';
   if (e.fase !== 'resultado') return '';
-  if (e.ultima) return '“E o Martech Champion 2026 é...”';
-  if (e.proxima && e.proxima.multiplicador > 1) return '“Agora vale o dobro. Mesmo quem não está no top 3 ainda pode virar o jogo.”';
-  if (e.rankingVisivel) return '“Tem mudança no ranking. Ainda dá para buscar o pódio.”';
+  if (e.ultima) return '“E o top 5 do CRM Challenge 2026 é...”';
+  if (e.proxima && e.proxima.multiplicador > 1) return '“Agora vale o dobro. Mesmo quem está fora do top 5 ainda pode virar o jogo.”';
+  if (e.rankingVisivel) return '“Tem mudança no ranking. Ainda dá para entrar no top 5 premiado.”';
   if (e.rodada === 1) return '“A partir de agora, a velocidade começa a fazer diferença.”';
   return '';
 }
@@ -217,7 +217,7 @@ function cartaoRodada() {
   if (e.fase === 'lobby') {
     return h('div', { class: 'cartao pilha' }, h('h2', { text: 'Lobby: esperando os participantes' }),
       h('p', { class: 'suave', text: e.automatico
-        ? 'O placar público mostra o código e quem já entrou. Quando todos estiverem na sala, clique em “Começar o jogo”. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa aparece por alguns segundos e a próxima pergunta começa. O top 5 aparece depois das perguntas ' + perguntasDoTop5(e.perguntas) + ', e o pódio no final.'
+        ? 'O placar público mostra o código e quem já entrou. Quando todos estiverem na sala, clique em “Começar o jogo”. Daí em diante o jogo anda sozinho: cada pergunta abre, o tempo corre, a resposta certa aparece por alguns segundos e a próxima pergunta começa. O top 5 aparece depois das perguntas ' + perguntasDoTop5(e.perguntas) + '. Depois da última pergunta, o jogo para e espera você clicar em “Revelar o ranking final”.'
         : 'O placar público mostra o código e quem já entrou. Comece quando todos estiverem na sala. Com o avanço automático desligado, você inicia cada pergunta.' }),
       h('div', { class: 'fila' }, botao(e.automatico ? 'Começar o jogo' : 'Iniciar a pergunta 1', 'iniciar', 0, 'grande')), falaSugerida, previa);
   }
@@ -233,24 +233,28 @@ function cartaoRodada() {
   }
   if (e.fase === 'resultado') {
     const anulada = e.resultado.anulada;
-    const comandos = e.automatico
-      ? [e.pausada ? botao('Retomar', 'retomar', null, 'grande') : botao('Pausar', 'pausar', null, 'secundario'),
-        botao('Avançar agora', 'pular', null, 'secundario')]
-      : [e.ultima ? botao('Mostrar o pódio', 'podio', null, 'grande') : botao(`Iniciar a pergunta ${e.rodada + 2}`, 'iniciar', e.rodada + 1, 'grande')];
+    // Depois da última pergunta o jogo para: o ranking final (top 5 premiado) só aparece quando o host revelar.
+    const comandos = e.ultima
+      ? [botao('Revelar o ranking final', 'podio', null, 'grande')]
+      : e.automatico
+        ? [e.pausada ? botao('Retomar', 'retomar', null, 'grande') : botao('Pausar', 'pausar', null, 'secundario'),
+          botao('Avançar agora', 'pular', null, 'secundario')]
+        : [botao(`Iniciar a pergunta ${e.rodada + 2}`, 'iniciar', e.rodada + 1, 'grande')];
     return h('div', { class: 'cartao pilha' }, h('h2', { text: `Pergunta ${q.numero} de ${q.total} encerrada${anulada ? ' e anulada' : ''}` }),
       h('p', { text: q.texto }), gabarito(q, e.resultado.distribuicao),
-      e.automatico && h('p', { class: 'proxima-host', id: 'proxima', 'aria-live': 'polite' }),
+      e.ultima
+        ? h('p', { class: 'proxima-host', text: 'Era a última pergunta. O placar mostra a resposta e guarda o ranking. Revele o top 5 premiado quando quiser.' })
+        : e.automatico && h('p', { class: 'proxima-host', id: 'proxima', 'aria-live': 'polite' }),
       h('div', { class: 'fila' }, comandos,
-        e.rankingVisivel ? botao('Tirar o top 5 do placar', 'ranking', false, 'secundario') : botao('Mostrar o top 5 no placar', 'ranking', true, 'secundario')),
+        !e.ultima && (e.rankingVisivel ? botao('Tirar o top 5 do placar', 'ranking', false, 'secundario') : botao('Mostrar o top 5 no placar', 'ranking', true, 'secundario'))),
       falaSugerida,
       h('div', { class: 'fila' },
         botao(anulada ? 'Desfazer a anulação' : 'Anular esta pergunta', 'anular', !anulada, 'secundario pequeno'),
-        e.reservas > 0 && botao(`Incluir pergunta reserva (${e.reservas})`, 'reserva', e.reservas, 'secundario pequeno'),
-        !e.ultima && botaoConfirma('Encerrar o jogo agora', 'secundario pequeno', 'Encerrar agora pula as perguntas que faltam e mostra o pódio.', 'Encerrar e mostrar o pódio', 'podio', null)),
+        e.reservas > 0 && botao(`Incluir pergunta reserva (${e.reservas})`, 'reserva', e.reservas, 'secundario pequeno')),
       previa);
   }
   return h('div', { class: 'cartao pilha' }, h('h2', { text: 'Jogo encerrado' }),
-    h('p', { class: 'suave', text: 'O pódio está no placar público. Baixe as planilhas de resultado antes de fechar a sala.' }),
+    h('p', { class: 'suave', text: 'O ranking final está no placar público. Baixe as planilhas de resultado antes de fechar a sala.' }),
     h('div', { class: 'fila' },
       botaoConfirma('Reiniciar o jogo nesta sala', 'secundario', 'Reiniciar apaga as respostas e volta para o lobby. Os participantes continuam na sala.', 'Reiniciar o jogo', 'reiniciar', null)));
 }
@@ -302,5 +306,5 @@ function painel() {
         h('ul', { class: 'registro' }, [...e.registro].reverse().map((r) => h('li', {}, h('time', { text: hora(r.t) }), r.texto)))))));
   const lista = $('.rolagem'); if (lista) lista.scrollTop = rolagem;
   if (e.fase === 'pergunta') cronometro(e.pergunta, app);
-  if (e.fase === 'resultado') contagemProxima(e, $('#proxima'), { pergunta: `A pergunta ${e.rodada + 2} começa sozinha em`, ranking: 'O top 5 aparece no placar em', podio: 'O pódio aparece em' });
+  if (e.fase === 'resultado') contagemProxima(e, $('#proxima'), { pergunta: `A pergunta ${e.rodada + 2} começa sozinha em`, ranking: 'O top 5 aparece no placar em', podio: 'O ranking final aparece em' });
 }

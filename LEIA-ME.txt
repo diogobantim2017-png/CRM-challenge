@@ -1,0 +1,21 @@
+﻿COMO SUBIR NO GITHUB
+
+1. Descompacte este arquivo no seu computador.
+2. No GitHub do site, clique em "Add file" e depois em "Upload files".
+3. Arraste para a página os arquivos perguntas.json e jogo.js e também a pasta public inteira.
+   A pasta public já tem os arquivos certos dentro, e o GitHub coloca cada um no lugar.
+4. Clique em "Commit changes".
+5. Espere uns 2 minutos e abra o site. A sala de espera deve mostrar
+   "Os cinco primeiros colocados vão receber um prêmio", sem valores.
+
+SE A PASTA PUBLIC NÃO ENTRAR ARRASTANDO
+Suba em duas vezes:
+- primeiro, perguntas.json e jogo.js, na página principal do GitHub do site;
+- depois, entre na pasta public no GitHub e suba os 4 arquivos de dentro da pasta public
+  (comum.js, play.js, scoreboard.js e host.js).
+
+O QUE MUDA
+- 13 perguntas, sem perguntas sobre a agência.
+- Prêmio para os cinco primeiros colocados, sem valores nas telas.
+
+ATENÇÃO: o perguntas.json tem as respostas. Não mande este arquivo para quem vai jogar.
