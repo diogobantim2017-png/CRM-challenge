@@ -1,0 +1,121 @@
+{
+  "titulo": "CRM Challenge 2026",
+  "subtitulo": "Quanto você acompanhou da nossa CRM Release 2026?",
+  "premios": 5,
+  "perguntas": [
+    {
+      "nivel": "Fácil", "tempo": 10,
+      "texto": "O que significa a sigla CRM?",
+      "opcoes": ["Customer Relationship Management", "Customer Revenue Marketing", "Corporate Relationship Model", "Customer Retention Management"],
+      "correta": "A",
+      "explicacao": "CRM é a gestão do relacionamento com o cliente."
+    },
+    {
+      "nivel": "Média", "tempo": 12,
+      "texto": "Qual conceito representa uma visão integrada do cliente entre dados, CRM, canais e atendimento?",
+      "opcoes": ["Lead Scoring", "Marketing Automation", "Customer 360", "Cloud Computing"],
+      "correta": "C",
+      "explicacao": "Customer 360 é a visão integrada do cliente. A tecnologia varia; a visão integrada conecta o ecossistema."
+    },
+    {
+      "nivel": "Atenção", "tempo": 15,
+      "texto": "Segundo a apresentação, quantos perfis unificados foram alcançados no case de Customer 360?",
+      "opcoes": ["9,4 milhões", "27 milhões", "94 milhões", "143 milhões"],
+      "correta": "C",
+      "explicacao": "No case de Customer 360, o Data Cloud chegou a 94 milhões de perfis unificados."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual é a principal diferença entre um chatbot tradicional e um agente?",
+      "opcoes": ["O agente apenas responde mais rápido", "O agente usa contexto, raciocina e executa ações autorizadas", "O chatbot usa dados e o agente não", "Não existe diferença prática"],
+      "correta": "B",
+      "explicacao": "O agente usa contexto, raciocina e executa ações autorizadas. O chatbot tradicional segue respostas prontas."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Por que a governança de dados é crítica para o uso de IA e agentes?",
+      "opcoes": ["Agentes precisam de dados confiáveis, com permissões e regras", "Ela aumenta sozinha o volume de dados disponíveis", "Ela elimina a necessidade de supervisão humana", "Ela substitui as integrações entre os sistemas"],
+      "correta": "A",
+      "explicacao": "Agentes só agem com segurança quando têm dados confiáveis, permissões e regras."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "O que são dados zero-party (zero-party data)?",
+      "opcoes": ["Dados comprados de outras empresas", "Dados de cookies de sites de terceiros", "Dados de mercado, sem identificar ninguém", "Dados que o próprio cliente decide compartilhar"],
+      "correta": "D",
+      "explicacao": "Zero-party data são os dados que o cliente entrega de forma intencional à marca, como preferências, interesses e intenções de compra."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual parceiro complementa o ecossistema principalmente em Contact Center e atendimento omnichannel?",
+      "opcoes": ["Adobe", "Microsoft", "Genesys", "SAP"],
+      "correta": "C",
+      "explicacao": "A Genesys fica na camada de Contact Center: autoatendimento, roteamento inteligente e atendimento omnichannel."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Qual cenário mostra “ativação de dados”, e não apenas armazenamento?",
+      "opcoes": ["Guardar o histórico de compras em um repositório", "Exportar uma planilha mensal com a base de clientes", "Criar uma cópia de segurança dos dados do CRM", "Usar o comportamento recente para disparar uma jornada relevante"],
+      "correta": "D",
+      "explicacao": "Ativar dados é usar o que o cliente acabou de fazer para disparar uma ação relevante."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 20,
+      "texto": "Qual combinação reduz melhor o risco de um agente executar uma ação inadequada?",
+      "opcoes": ["Mais velocidade, mais autonomia e menos logs", "Mais prompts e menos integração", "Acesso irrestrito e revisão só no fim do ano", "Dados confiáveis, acesso controlado, instruções, limites, logs e supervisão"],
+      "correta": "D",
+      "explicacao": "O risco cai com dados confiáveis, acesso controlado, instruções, limites de ação, logs e supervisão."
+    },
+    {
+      "nivel": "Muito difícil", "tempo": 20,
+      "texto": "Qual é o melhor candidato inicial para automação agêntica?",
+      "opcoes": ["Processo sem dono, com regras instáveis e dados incompletos", "Processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível", "Decisão de alto impacto sem revisão", "Atividade rara, sem padrão conhecido"],
+      "correta": "B",
+      "explicacao": "O melhor começo é um processo repetitivo, com regras claras, dados disponíveis, métrica definida e ação reversível."
+    },
+    {
+      "nivel": "Difícil", "tempo": 15,
+      "texto": "Em CRM, o que é next best action?",
+      "opcoes": ["A melhor oferta ou ação para cada cliente, com base em dados", "A próxima tarefa na agenda do vendedor, por data", "O próximo e-mail de uma régua fixa, igual para todos", "A próxima etapa do funil, definida pelo gestor"],
+      "correta": "A",
+      "explicacao": "Next best action usa dados, regras e IA para recomendar a melhor próxima oferta ou interação para cada cliente."
+    },
+    {
+      "nivel": "Atenção", "tempo": 12,
+      "texto": "Há quantos anos Capgemini e Salesforce mantêm parceria, conforme a apresentação?",
+      "opcoes": ["8 anos", "11 anos", "16 anos", "22 anos"],
+      "correta": "C",
+      "explicacao": "São 16 anos de parceria entre Capgemini e Salesforce."
+    },
+    {
+      "nivel": "Final", "tempo": 18, "multiplicador": 2, "final": true,
+      "texto": "Qual combinação representa melhor o CRM 2027?",
+      "opcoes": ["Uma única plataforma para Marketing, Vendas, Atendimento e Dados", "Connected + Intelligent + Experience-led, conectando tecnologia, dados, estratégia e experiência", "Mais ferramentas e mais PoCs de IA, cada frente operando separada", "Foco só em tecnologia, com estratégia e experiência como projetos à parte"],
+      "correta": "B",
+      "explicacao": "Connected + Intelligent + Experience-led: o CRM 2027 conecta tecnologia, dados, estratégia e experiência."
+    }
+  ],
+  "reservas": [
+    {
+      "nivel": "Fácil", "tempo": 10,
+      "texto": "Qual é a plataforma gratuita de aprendizado da Salesforce?",
+      "opcoes": ["Trailhead", "Dreamforce", "AppExchange", "Slack"],
+      "correta": "A",
+      "explicacao": "Trailhead é a plataforma gratuita de aprendizado da Salesforce."
+    },
+    {
+      "nivel": "Fácil", "tempo": 10,
+      "texto": "Qual é o evento anual da Salesforce realizado em São Francisco?",
+      "opcoes": ["Dreamforce", "Trailhead", "World Tour", "Connections"],
+      "correta": "A",
+      "explicacao": "O Dreamforce acontece todos os anos em São Francisco."
+    },
+    {
+      "nivel": "Média", "tempo": 12,
+      "texto": "Qual plataforma Salesforce unifica e ativa dados de diferentes fontes?",
+      "opcoes": ["Sales Cloud", "Service Cloud", "Experience Cloud", "Data Cloud"],
+      "correta": "D",
+      "explicacao": "O Data Cloud unifica os dados de clientes vindos de diferentes fontes e deixa esses dados prontos para uso."
+    }
+  ]
+}
