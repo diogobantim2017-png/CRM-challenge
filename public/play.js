@@ -27,7 +27,7 @@ function esquecer() {
   $('#quem').textContent = '';
 }
 function mostrar(largo, ...nos) { pararCronometro(); pararVivo(); app.className = largo ? 'palco largo' : 'palco'; app.replaceChildren(...nos); }
-function personagem(nome) { const p = $('#personagem'); p.hidden = !nome; if (nome) p.src = `/img/${nome}.webp`; }
+function personagem() { $('#personagem').hidden = true; }   // sem personagens grandes nas telas
 
 /* ---------- conexão */
 ligarConexao(socket);
@@ -125,12 +125,12 @@ function telaPerfil(aviso) {
   const previa = avatar(mascote, 'g');
   const nome = h('input', { id: 'nome', maxlength: '20', autocomplete: 'off', spellcheck: 'false', placeholder: 'Nome ou apelido', value: nomeDigitado, 'aria-describedby': 'erro' });
   const erro = h('p', { class: 'erro', id: 'erro', role: 'alert', text: aviso || '' });
-  const grade = h('div', { class: 'mascotes', role: 'group', 'aria-label': 'Escolha o seu mascote' }, MASCOTES.map(([id, rotulo]) =>
+  const grade = h('div', { class: 'mascotes', role: 'group', 'aria-label': 'Escolha o seu avatar' }, MASCOTES.map(([id, rotulo]) =>
     h('button', { class: 'mascote', type: 'button', 'data-id': id, 'aria-pressed': String(id === mascote), onclick: () => {
       mascote = id;
-      previa.src = `/img/mascotes/${id}.webp`;
+      previa.src = fotoMascote(id);
       for (const b of grade.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
-    } }, h('img', { src: `/img/mascotes/${id}.webp`, alt: '', width: '256', height: '256' }), rotulo)));
+    } }, h('img', { src: fotoMascote(id), alt: '', width: '256', height: '256' }), rotulo)));
   const botao = h('button', { class: 'botao grande', type: 'button', text: 'Entrar na sala' });
   const entrar = () => {
     nomeDigitado = nome.value;
@@ -150,10 +150,10 @@ function telaPerfil(aviso) {
   nome.addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
   mostrar(false, h('div', { class: 'pilha entra' },
     h('h1', { text: 'Quem vai jogar?' }),
-    h('p', { class: 'suave' }, 'Sala ', h('b', { text: codigo }), '. Escolha um nome e um mascote.'),
+    h('p', { class: 'suave' }, 'Sala ', h('b', { text: codigo }), '. Escolha um nome e um avatar.'),
     h('div', { class: 'cartao pilha' },
       h('div', { class: 'fila' }, previa, h('div', { class: 'campo cresce' }, h('label', { for: 'nome', text: 'Seu nome de jogador' }), nome)),
-      h('h3', { text: 'Seu mascote' }), grade, erro,
+      h('h3', { text: 'Seu avatar' }), grade, erro,
       h('div', { class: 'fila' }, botao, h('button', { class: 'botao secundario', type: 'button', text: 'Trocar de sala', onclick: () => telaCodigo() })))));
   nome.focus();
 }
@@ -179,7 +179,7 @@ function telaLobby() {
       h('p', { class: 'atencao', text: 'Fique atento: a apresentação também faz parte do desafio.' }),
       avisoPremios(estado.premios),
       h('p', {}, 'Participantes na sala: ', h('b', { id: 'total', text: estado.total })),
-      h('div', { class: 'fila' }, h('button', { class: 'botao secundario pequeno', type: 'button', text: 'Trocar nome ou mascote', onclick: trocar }))),
+      h('div', { class: 'fila' }, h('button', { class: 'botao secundario pequeno', type: 'button', text: 'Trocar nome ou avatar', onclick: trocar }))),
     h('div', { class: 'cartao pilha' }, h('h2', { text: 'Como funciona' }), h('ul', { class: 'regras' }, REGRAS.map((r) => h('li', { text: r }))))));
 }
 
@@ -247,12 +247,10 @@ document.addEventListener('keydown', (e) => {
   if (opcao && !opcao.disabled) { opcao.click(); const c = $('#confirmar'); if (c && !c.disabled) c.focus(); }
 });
 
-const FIGURAS = { codey: 343, appy: 404, astro: 352 };   // largura de cada imagem (todas com 560 de altura)
 function telaResultado() {
   const v = estado.voce, r = v.rodada, res = estado.resultado, q = estado.pergunta;
   // Aqui o personagem fica dentro do cartão do veredito, para a tela não pesar de um lado só.
   personagem(null);
-  const figura = res.anulada ? 'astro' : r.correta ? 'codey' : 'appy';
   const titulo = res.anulada ? ['Pergunta anulada', ''] : r.correta ? ['Acertou!', 'certo'] : r.opcao == null ? ['Sem resposta', 'errado'] : ['Não foi desta vez', 'errado'];
   const ganhou = r.correta && !res.anulada;
   const rendeu = res.anulada ? 'Esta pergunta não conta pontos para ninguém.' : ganhou ? `+${fmt(r.pontos)} pontos nesta rodada` : 'Sem pontos nesta rodada';
@@ -271,8 +269,7 @@ function telaResultado() {
         h('div', { class: 'meta' }, h('span', { text: `Pergunta ${q.numero} de ${q.total}` })),
         h('div', { class: 'veredito ' + titulo[1], text: titulo[0] }),
         h('p', { class: 'rv-rendeu' + (ganhou ? ' ganhou' : ''), text: rendeu }),
-        conta && h('p', { class: 'rv-conta', text: conta }),
-        h('img', { class: 'rv-figura', src: `/img/${figura}.webp`, alt: '', width: String(FIGURAS[figura]), height: '560' })),
+        conta && h('p', { class: 'rv-conta', text: conta })),
       h('div', { class: 'cartao pilha justa rv-resposta' },
         h('p', {}, 'Resposta certa: ', h('b', { text: `${LETRAS[res.correta]}) ${q.opcoes[res.correta]}` })),
         r.opcao != null && !r.correta && h('p', { class: 'suave', text: `Você respondeu: ${LETRAS[r.opcao]}) ${q.opcoes[r.opcao]}` }),

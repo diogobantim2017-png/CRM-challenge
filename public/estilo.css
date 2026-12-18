@@ -320,7 +320,7 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .rv-coluna { grid-area: principal; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .resultado-vivo > .vivo { grid-area: vivo; }
 .resultado-vivo > .area-proxima { grid-area: proxima; }
-.rv-veredito { position: relative; flex: 1 0 auto; display: grid; gap: 6px; align-content: center; padding-right: 150px; }
+.rv-veredito { position: relative; flex: 1 0 auto; display: grid; gap: 6px; align-content: center; }
 .rv-veredito .veredito { font-size: clamp(36px, 3.3vw, 44px); margin: 2px 0 4px; }
 .rv-rendeu { font-size: 20px; }
 .rv-rendeu.ganhou { color: var(--claro); }

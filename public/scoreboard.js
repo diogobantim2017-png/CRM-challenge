@@ -83,13 +83,12 @@ function telaLobby() {
         h('p', { class: 'info' }, 'Abra ', h('b', { text: location.host + '/play' }), ' no navegador do PC e digite o código, ou clique no link do chat do Teams'),
         h('div', { class: 'codigo-sala', text: estado.codigo }),
         h('p', { class: 'atencao', text: 'Fique atento: a apresentação também faz parte do desafio.' }),
-        avisoPremios(estado.premios)),
-      h('img', { class: 'astro', src: '/img/astro.webp', alt: '' })),
+        avisoPremios(estado.premios))),
     h('p', { class: 'contador', id: 'contagem' }),
     h('div', { class: 'galera', id: 'galera' }));
   atualizarLobby(true);
 }
-// No lobby, cada pessoa que entra aparece com o seu mascote. Os mais novos ficam no começo.
+// No lobby, cada pessoa que entra aparece com o seu avatar. Os mais novos ficam no começo.
 function atualizarLobby(primeira) {
   const galera = $('#galera'), contagem = $('#contagem');
   if (!galera || !contagem) return;
@@ -103,7 +102,7 @@ function atualizarLobby(primeira) {
     if (conhecidos.has(j.nome)) continue;
     conhecidos.add(j.nome);
     galera.prepend(h('div', { class: 'gente' + (primeira ? '' : ' nova'), 'data-nome': j.nome, 'data-mascote': j.mascote },
-      h('img', { src: `/img/mascotes/${mascoteValido(j.mascote)}.webp`, alt: '' }), h('span', { text: j.nome })));
+      h('img', { src: fotoMascote(j.mascote), alt: '' }), h('span', { text: j.nome })));
   }
   ajustarGalera();
 }

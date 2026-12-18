@@ -296,7 +296,7 @@ function painel() {
             h('thead', {}, h('tr', {}, h('th', { text: '#' }), h('th', { text: 'Jogador' }), h('th', { text: 'Conexão' }), e.fase === 'pergunta' && h('th', { text: 'Respondeu' }), h('th', { class: 'num', text: 'Pontos' }), h('th', {}, h('span', { class: 'so-leitor', text: 'Ações' })))),
             h('tbody', {}, e.jogadores.map((j) => h('tr', {},
               h('td', { text: j.posicao }),
-              h('td', {}, h('span', { class: 'celula-jogador' }, h('img', { src: `/img/mascotes/${mascoteValido(j.mascote)}.webp`, alt: '' }), h('span', { class: 'nome-jogador', text: j.nome, title: j.nome }))),
+              h('td', {}, h('span', { class: 'celula-jogador' }, h('img', { src: fotoMascote(j.mascote), alt: '' }), h('span', { class: 'nome-jogador', text: j.nome, title: j.nome }))),
               h('td', { class: j.conectado ? 'estado-ok' : 'estado-fora', text: j.conectado ? 'online' : 'fora' }),
               e.fase === 'pergunta' && h('td', { 'data-resp': j.token, text: j.respondeu ? 'sim' : 'ainda não' }),
               h('td', { class: 'num', text: fmt(j.pontos) }),
