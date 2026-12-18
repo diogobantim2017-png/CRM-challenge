@@ -19,9 +19,30 @@ function h(tag, attrs, ...filhos) {
 
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const LETRAS = ['A', 'B', 'C', 'D'];
-const MASCOTES = [['astro', 'Astro'], ['einstein', 'Einstein'], ['codey', 'Codey'], ['appy', 'Appy'], ['cloudy', 'Cloudy'], ['max', 'Max'], ['ruth', 'Ruth'], ['zig', 'Zig'], ['brandy', 'Brandy'], ['koa', 'Koa'], ['flo', 'Flo']];
+// Avatares: um tema do CRM para cada um, num círculo azul (ícones Lucide, licença ISC).
+// Os códigos internos (astro, einstein...) continuam os mesmos que o servidor aceita.
+const MASCOTES = [['astro', 'IA'], ['einstein', 'Dados'], ['codey', 'Atendimento'], ['appy', 'Conteúdo'], ['cloudy', 'Integrações'], ['max', 'CX'], ['ruth', 'Agentes'], ['zig', 'Nuvem'], ['brandy', 'Vendas'], ['koa', 'Marketing'], ['flo', 'Comércio']];
 const mascoteValido = (id) => (MASCOTES.some(([m]) => m === id) ? id : 'astro');
-const avatar = (id, classe = '') => h('img', { class: ('avatar ' + classe).trim(), src: `/img/mascotes/${mascoteValido(id)}.webp`, alt: '', width: '256', height: '256' });
+const ICONES = {
+  astro: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+  einstein: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+  codey: '<path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M21 16v2a4 4 0 0 1-4 4h-5"/>',
+  appy: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  cloudy: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  max: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  ruth: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  zig: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  brandy: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  koa: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+  flo: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>'
+};
+const FOTOS = {};
+function fotoMascote(id) {
+  const m = mascoteValido(id);
+  if (!FOTOS[m]) FOTOS[m] = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1DB8F2"/><stop offset="1" stop-color="#0058AB"/></linearGradient></defs><circle cx="128" cy="128" r="128" fill="url(#g)"/><g transform="translate(68 68) scale(5)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">' + ICONES[m] + '</g></svg>');
+  return FOTOS[m];
+}
+const avatar = (id, classe = '') => h('img', { class: ('avatar ' + classe).trim(), src: fotoMascote(id), alt: '', width: '256', height: '256' });
 const limparCodigo = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
 /* ---------- relógio: o do servidor é o que vale, igual em todas as máquinas */
@@ -104,26 +125,33 @@ function linhaRanking(e, eu) {
     h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
     h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }));
 }
-/* ---------- prêmios do top 5 e ranking final (sem valores: só quem vai receber prêmio) */
-// Aviso do lobby: "Os cinco primeiros colocados vão receber um prêmio."
+/* ---------- prêmios do top 5 e ranking final */
+const reais = (n) => 'R$\u00a0' + Number(n).toLocaleString('pt-BR');   // espaço que não quebra: "R$ 200" nunca se separa
+// "R$ 500, R$ 400, R$ 300, R$ 200 e R$ 200"
+function textoPremios(premios) {
+  const l = (premios || []).map(reais);
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+}
+// Aviso do lobby: "Os cinco primeiros colocados serão premiados: R$ 500, ...".
 function avisoPremios(premios) {
   const n = (premios || []).length;
   if (!n) return null;
-  const quem = { 1: 'O primeiro colocado vai', 3: 'Os três primeiros colocados vão', 5: 'Os cinco primeiros colocados vão' }[n] || `Os ${n} primeiros colocados vão`;
-  return h('p', { class: 'premios' }, h('b', { text: quem + ' receber um prêmio.' }));
+  const quem = { 1: 'O primeiro colocado será premiado', 3: 'Os três primeiros colocados serão premiados', 5: 'Os cinco primeiros colocados serão premiados' }[n] || `Os ${n} primeiros colocados serão premiados`;
+  return h('p', { class: 'premios' }, h('b', { text: quem + ': ' }), textoPremios(premios) + '.');
 }
-// Uma linha do ranking final: posição, mascote, nome e pontos.
-function linhaFinal(e, eu) {
+// Uma linha do ranking final: posição, mascote, nome, pontos e o prêmio.
+function linhaFinal(e, premio, eu) {
   return h('div', { class: 'linha-final' + (e.posicao === 1 ? ' campeao' : '') + (eu ? ' eu' : '') },
     h('div', { class: 'pos', text: e.posicao + 'º' }), avatar(e.mascote),
-    h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }), h('div'));
+    h('div', { class: 'nome', text: e.nome }), h('div', { class: 'pts', text: fmt(e.pontos) + ' pts' }),
+    premio != null ? h('div', { class: 'premio', text: reais(premio) }) : h('div'));
 }
 // Resultado da última pergunta: no lugar do ranking ao vivo, o suspense até o host revelar o ranking final.
 function painelFinalPendente(e, rodape = '') {
   const premios = e.premios || [];
   return h('aside', { class: 'vivo final-pendente' },
     h('div', { class: 'vivo-cab' }, h('h2', { text: 'Ranking final' }), h('p', { text: `O host revela o top ${premios.length || 5} em instantes` })),
-    avisoPremios(premios),
+    premios.length > 0 && h('ol', { class: 'premios-lista' }, premios.map((valor, i) => h('li', {}, h('span', { class: 'premio-pos', text: (i + 1) + 'º' }), h('span', { class: 'premio-valor', text: reais(valor) })))),
     rodape && h('p', { class: 'vivo-rodape', text: rodape }));
 }
 function ligarConexao(socket) {

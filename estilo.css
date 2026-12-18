@@ -1,4 +1,4 @@
-/* Martech Challenge 2026 — visual das três telas: participante, placar público e central do host. */
+/* CRM Challenge 2026 — visual das três telas: participante, placar público e central do host. */
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Thin.woff2') format('woff2'); font-weight: 100; font-display: swap; }
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
 @font-face { font-family: 'Ubuntu Sans'; src: url('/fontes/UbuntuSans-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -74,12 +74,14 @@ body.com-rodape .palco { flex: 1 0 auto; }
 .aviso { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--alerta); color: var(--alerta); font-weight: 400; font-size: 16px; }
 
 /* ---------- entrada e mascotes */
-.entrada { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: clamp(22px, 4vw, 56px); align-items: center; padding-top: 2vh; }
-.turma { width: 100%; height: auto; border-radius: 26px; display: block; }
+.entrada { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); grid-template-areas: "topo ." "form imagem" "nota ."; gap: 20px clamp(22px, 4vw, 56px); align-items: start; padding-top: 2vh; }
+.entrada-topo { grid-area: topo; }
+.entrada-form { grid-area: form; }
+.entrada-nota { grid-area: nota; }
+.turma { grid-area: imagem; width: 100%; height: 0; min-height: 100%; align-self: stretch; object-fit: cover; border-radius: var(--raio); border: 1px solid var(--linha); display: block; }
 .avatar { width: 56px; height: 56px; border-radius: 50%; background: var(--painel-2); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16); flex: none; }
 .avatar.p { width: 40px; height: 40px; box-shadow: none; }
 .avatar.g { width: 92px; height: 92px; }
-.avatar.gg { width: min(11vw, 20vh); height: min(11vw, 20vh); min-width: 84px; min-height: 84px; }
 .mascotes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .mascote { display: grid; justify-items: center; gap: 6px; padding: 10px 4px 8px; background: transparent; border: 2px solid transparent; border-radius: 16px; font-size: 15px; cursor: pointer; }
 .mascote img { width: 76px; height: 76px; border-radius: 50%; }
@@ -98,6 +100,10 @@ body.com-rodape .palco { flex: 1 0 auto; }
 .atencao { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255, 200, 87, .45); background: rgba(255, 200, 87, .10); color: var(--alerta); font-weight: 400; font-size: 16px; }
 .atencao::before { content: "!"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--alerta); color: var(--noite); font-size: 14px; flex: none; }
 .placar .atencao { font-size: min(1.5vw, 2.6vh); padding: .5em .9em; }
+/* aviso dos prêmios do top 5, no lobby */
+.premios { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(9, 204, 218, .5); background: rgba(9, 204, 218, .10); color: var(--branco); font-size: 16px; }
+.premios b { color: var(--turquesa); }
+.placar .premios { font-size: min(1.5vw, 2.6vh); padding: .5em .9em; }
 .enunciado { font-size: clamp(22px, 2.3vw, 30px); line-height: 1.25; }
 .tempo { display: flex; align-items: center; gap: 16px; }
 .tempo .trilho { flex: 1; height: 12px; border-radius: 999px; background: var(--painel-2); overflow: hidden; }
@@ -141,14 +147,26 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .linha-rank .nome { font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linha-rank .pts { font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; }
 .linha-rank.eu { border-color: var(--claro); background: rgba(29, 184, 242, 0.14); }
-.podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: clamp(12px, 2vw, 28px); }
-.degrau { display: grid; justify-items: center; gap: 8px; text-align: center; min-width: 0; }
-.degrau .bloco { width: 100%; display: grid; place-items: center; border-radius: 18px 18px 0 0; background: var(--painel); border: 1px solid var(--linha); border-bottom: 0; font-weight: 100; font-size: clamp(40px, 5vw, 80px); }
-.degrau.p1 .bloco { height: min(26vh, 240px); background: var(--azul); border-color: var(--claro); }
-.degrau.p2 .bloco { height: min(18vh, 170px); }
-.degrau.p3 .bloco { height: min(12vh, 115px); }
-.degrau .nome { font-size: clamp(19px, 2vw, 30px); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.degrau .pts { color: var(--nevoa); font-variant-numeric: tabular-nums; }
+.ranking-final { display: grid; gap: 10px; }
+.linha-final { display: grid; grid-template-columns: 62px auto minmax(0, 1fr) auto minmax(5.6em, auto); align-items: center; gap: 16px; padding: 10px 20px; background: var(--painel); border: 1px solid var(--linha); border-radius: 16px; }
+.linha-final .pos { font-weight: 100; font-size: 36px; line-height: 1; }
+.linha-final .nome { font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.linha-final .pts { font-size: 20px; color: var(--nevoa); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linha-final .premio { justify-self: end; padding: 6px 16px; border-radius: 999px; background: var(--turquesa); color: var(--noite); font-weight: 400; font-size: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.linha-final.campeao { background: rgba(0, 88, 171, 0.55); border-color: var(--claro); }
+.linha-final.campeao .premio { background: var(--alerta); }
+.linha-final.eu { box-shadow: inset 0 0 0 2px var(--claro); }
+.separador { justify-self: center; color: var(--nevoa); letter-spacing: 3px; line-height: 0.8; }
+.premio-voce { font-size: 22px; color: var(--nevoa); }
+.premio-voce b { color: var(--turquesa); font-size: 30px; }
+@media (max-width: 599px) {
+  .linha-final { grid-template-columns: 34px auto minmax(0, 1fr) auto; grid-template-areas: "pos foto nome premio" "pos foto pts premio"; gap: 0 10px; padding: 8px 12px; }
+  .linha-final .pos { grid-area: pos; font-size: 26px; }
+  .linha-final .avatar { grid-area: foto; width: 44px; height: 44px; }
+  .linha-final .nome { grid-area: nome; font-size: 18px; }
+  .linha-final .pts { grid-area: pts; font-size: 14px; }
+  .linha-final .premio { grid-area: premio; padding: 4px 10px; font-size: 16px; }
+}
 .regras { display: grid; gap: 6px; padding-left: 1.2em; color: var(--nevoa); }
 
 /* ---------- placar público (16:9, pensado para ser compartilhado no Teams) */
@@ -172,13 +190,13 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .placar .linha-rank .pos { font-size: min(3.4vw, 6vh); }
 .placar .linha-rank .nome, .placar .linha-rank .pts { font-size: min(2.2vw, 3.9vh); }
 .placar .linha-rank .avatar { width: min(4.4vw, 7.8vh); height: min(4.4vw, 7.8vh); }
-.placar .avatar.gg { width: min(8vw, 13vh); height: min(8vw, 13vh); min-width: 60px; min-height: 60px; }
-.placar .degrau .bloco { font-size: min(4.2vw, 7.5vh); }
-.placar .degrau.p1 .bloco { height: min(18vh, 220px); }
-.placar .degrau.p2 .bloco { height: min(12vh, 150px); }
-.placar .degrau.p3 .bloco { height: min(8vh, 100px); }
-.placar .degrau .nome { font-size: min(2.4vw, 4.2vh); }
-.placar .degrau .pts { font-size: min(1.6vw, 2.8vh); }
+.placar .ranking-final { gap: min(1.3vh, 14px); }
+.placar .linha-final { grid-template-columns: min(6vw, 96px) auto minmax(0, 1fr) auto minmax(6.4em, auto); gap: min(1.4vw, 24px); padding: min(1.3vh, 14px) min(1.8vw, 30px); }
+.placar .linha-final .pos { font-size: min(3.4vw, 6vh); }
+.placar .linha-final .avatar { width: min(4.4vw, 7.8vh); height: min(4.4vw, 7.8vh); }
+.placar .linha-final .nome { font-size: min(2.3vw, 4.1vh); }
+.placar .linha-final .pts { font-size: min(1.8vw, 3.2vh); }
+.placar .linha-final .premio { font-size: min(2vw, 3.6vh); padding: .3em .9em; }
 .placar .explicacao { font-size: min(1.8vw, 3.2vh); }
 .placar .preparo { justify-items: center; text-align: center; padding: 0; }
 .placar .preparo .numero { font-size: min(22vw, 40vh); }
@@ -192,7 +210,6 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .gente { display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; background: var(--painel); border: 1px solid var(--linha); border-radius: 999px; font-size: min(1.4vw, 2.6vh); white-space: nowrap; }
 .gente img { width: min(3vw, 5.4vh); height: min(3vw, 5.4vh); border-radius: 50%; }
 .centro { justify-items: center; text-align: center; }
-.limite-podio { width: min(1180px, 100%); justify-self: center; }
 .limite-top5 { width: min(1100px, 100%); justify-self: center; }
 
 /* ---------- central do host */
@@ -223,17 +240,21 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 @media (max-width: 860px) {
   .opcoes, .entrada, .host-grade { grid-template-columns: 1fr; }
   .mascotes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .turma { order: -1; }
+  .entrada { grid-template-areas: "imagem" "topo" "form" "nota"; }
+  .turma { height: auto; min-height: 0; align-self: auto; aspect-ratio: 16 / 9; }
   .topo .assinatura { height: 32px; }
 }
 @media (max-width: 460px) { .mascotes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mascote img { width: 64px; height: 64px; } .topo { flex-wrap: wrap; row-gap: 8px; } }
 @media (prefers-reduced-motion: no-preference) {
   .entra { animation: entra 0.4s ease-out both; }
   .gente.nova { animation: chega 0.5s ease-out both; }
-  .revela .degrau { animation: sobe 0.7s ease-out both; }
-  .revela .degrau.p3 { animation-delay: 0.3s; }
-  .revela .degrau.p2 { animation-delay: 1.4s; }
-  .revela .degrau.p1 { animation-delay: 2.7s; }
+  /* ranking final: revela do 5º para o 1º, com uma pausa maior antes do campeão */
+  .revela-final .linha-final { animation: sobe 0.7s ease-out both; }
+  .revela-final .linha-final:nth-child(5) { animation-delay: 0.4s; }
+  .revela-final .linha-final:nth-child(4) { animation-delay: 1.3s; }
+  .revela-final .linha-final:nth-child(3) { animation-delay: 2.2s; }
+  .revela-final .linha-final:nth-child(2) { animation-delay: 3.1s; }
+  .revela-final .linha-final:nth-child(1) { animation-delay: 4.4s; }
   @keyframes entra { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes chega { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
   @keyframes sobe { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
@@ -279,6 +300,18 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .vivo-rodape { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--linha); font-size: 14px; line-height: 1.45; color: var(--nevoa); }
 .vivo-voce::before { content: '···'; justify-self: center; color: var(--nevoa); letter-spacing: 3px; line-height: 0.8; }
 .vivo-voce .vivo-cartao { height: calc(var(--slot) - var(--vao)); }
+/* resultado da última pergunta: o ranking fica guardado até o host revelar */
+.final-pendente { justify-content: center; }
+.premios-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.premios-lista li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 14px; }
+.premios-lista li:first-child { background: rgba(0, 88, 171, 0.6); border-color: var(--claro); }
+.premio-pos { font-weight: 100; font-size: 26px; line-height: 1; }
+.premio-valor { font-weight: 400; font-size: 18px; color: var(--turquesa); font-variant-numeric: tabular-nums; }
+.premios-lista li:first-child .premio-valor { color: var(--alerta); }
+.placar .premios-lista { gap: min(1vh, 10px); }
+.placar .premios-lista li { padding: min(1.2vh, 12px) min(1.2vw, 20px); }
+.placar .premio-pos { font-size: min(2.3vw, 4.1vh); }
+.placar .premio-valor { font-size: min(1.6vw, 2.9vh); }
 
 /* tela do jogador: veredito, resposta e totais à esquerda e ranking à direita, com as bordas de cima e de baixo
    alinhadas (os cartões do veredito e da resposta crescem juntos para igualar a altura do ranking).
@@ -287,7 +320,7 @@ button.opcao:disabled:not([aria-pressed="true"]) { opacity: 0.6; }
 .rv-coluna { grid-area: principal; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .resultado-vivo > .vivo { grid-area: vivo; }
 .resultado-vivo > .area-proxima { grid-area: proxima; }
-.rv-veredito { position: relative; flex: 1 0 auto; display: grid; gap: 6px; align-content: center; padding-right: 150px; }
+.rv-veredito { position: relative; flex: 1 0 auto; display: grid; gap: 6px; align-content: center; }
 .rv-veredito .veredito { font-size: clamp(36px, 3.3vw, 44px); margin: 2px 0 4px; }
 .rv-rendeu { font-size: 20px; }
 .rv-rendeu.ganhou { color: var(--claro); }
