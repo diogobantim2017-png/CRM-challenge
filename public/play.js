@@ -115,7 +115,7 @@ function telaCodigo(aviso) {
         erro,
         h('div', { class: 'fila' }, botao)),
       h('p', { class: 'nota', text: 'O jogo guarda só o seu nome de jogador e as suas respostas, para montar o placar e o resultado que o host pode baixar. A sala é apagada quando o host a fecha ou, no máximo, 24 horas depois de criada.' })),
-    h('img', { class: 'turma', src: '/img/turma.webp', alt: 'Os personagens da Salesforce reunidos: Astro, Codey, Einstein e a turma', width: '1200', height: '675' })));
+    h('img', { class: 'turma', src: '/capa-release.jpg', alt: 'CX no centro, conectado a IA, dados, atendimento, conteúdo e integrações', width: '1400', height: '1200' })));
   campo.focus();
   if (conferirJa && !aviso) { conferirJa = false; continuar(); }
   conferirJa = false;
