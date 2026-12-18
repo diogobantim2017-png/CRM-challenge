@@ -19,10 +19,10 @@
     },
     {
       "nivel": "Atenção", "tempo": 15,
-      "texto": "Segundo a apresentação, quantos perfis unificados foram alcançados no case de Customer 360?",
-      "opcoes": ["9,4 milhões", "27 milhões", "94 milhões", "143 milhões"],
+      "texto": "Segundo a apresentação, quantas integrações foram desenvolvidas neste ano no case da Ipiranga?",
+      "opcoes": ["148", "418", "1.148", "11.480"],
       "correta": "C",
-      "explicacao": "No case de Customer 360, o Data Cloud chegou a 94 milhões de perfis unificados."
+      "explicacao": "No case da Ipiranga, foram 1.148 integrações desenvolvidas neste ano: cerca de 4 por dia."
     },
     {
       "nivel": "Difícil", "tempo": 15,
